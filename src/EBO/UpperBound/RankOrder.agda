@@ -2,7 +2,6 @@
 -- Normal forms bundled with their evidence. W x is ψ_x(0), and U x is W (x + 1).
 module EBO.UpperBound.RankOrder where
 
-open import Data.Nat.Base public using (ℕ)
 open import Data.List.Base public using ([]; _∷_; _++_)
 open import Data.Sum.Base public using (_⊎_; inj₁; inj₂)
 open import Data.Product.Base public using (Σ; _×_; _,_; proj₁; proj₂)

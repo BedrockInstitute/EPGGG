@@ -7,21 +7,20 @@ open import EBO.Notation.Terms using (ΩTower; EBOψ)
 open import EBO.Notation.Tower using (nf-ΩT; nf-row)
 open import EBO.Notation using (CollapsedTowerHC)
 open import EBO.Comparison
+open import EBO.Tree.Naturals using (toStandard; from-to)
+open import EBO.Tree using (towerStep)
 
-grow : Subscript → Subscript
-grow m = sup (ord m) λ c → m +[ m ] c
-
-next-level : ∀ m {k} → NF k → Level m k → Level (grow m) (Ωt k)
+next-level : ∀ m {k} → NF k → Level m k → Level (towerStep m) (Ωt k)
 next-level m n l = in-component (at-omega n l λ c p → read-support m p m {[]} level-zero)
 
-tower-level : ∀ n → Level (tower (sn n)) (ΩTower (sn n))
+tower-level : ∀ n → Level (tower (fromStandard (sn n))) (ΩTower (sn n))
 tower-level zn = in-component (at-limit (cof-Ωs []) n[] level-zero λ y ny lt c p →
   read-support zero p zero {[]} level-zero)
-tower-level (sn n) = next-level (tower (sn n)) (nf-ΩT (sn n)) (tower-level n)
+tower-level (sn n) = next-level (tower (fromStandard (sn n))) (nf-ΩT (sn n)) (tower-level n)
 
 Λ-level : ∀ n → Level Λ (ΩTower n)
-Λ-level zn = in-component (1 , next-level zero n[] level-zero)
-Λ-level (sn n) = in-component (sn n , tower-level n)
+Λ-level zn = in-component (S nothing , next-level zero n[] level-zero)
+Λ-level (sn n) = in-component (fromStandard (sn n) , tower-level n)
 
 Λ-support : ∀ n → Supports Λ (ΩTower n) (just (Ω Λ))
 Λ-support zn = omega Λ n[] level-zero
@@ -35,7 +34,8 @@ tower-support n = push Λ (Λ-support n) (Ω-starts Λ) []
 -- At level zero, weakening along a subtree path is sound for ordinal comparison.
 move : ∀ {x y : Ord zero} {a} → x ⋖ y → a ≼ realiseTree x → a ≼ realiseTree y
 move next p = raise-right p
-move (nth n) p = ≼l n p
+move {a = a} (nth {f} n) p = ≼l (toStandard n)
+  (subst (λ u → a ≼ realiseTree (f u)) (sym (from-to n)) p)
 move (join q r) p = move r (move q p)
 
 sound : ∀ {a t x} → Supports zero a t → a ⇓ x → x ≼ realiseTree t

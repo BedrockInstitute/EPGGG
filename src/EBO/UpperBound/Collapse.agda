@@ -7,17 +7,16 @@ open import EBO.UpperBound.Retention public
 open import EBO.Tree.Starts using
   (StartFamily; update; update-at; Coherent; component-coherent; fold-Ω; feedback-index)
 open import EBO.UpperBound.Extension using (extend)
-import Data.Nat.Base as Nat
 
 data State (w : Env) (m : Rank) : Rank → StartFamily → Set where
   init : State w m bot Ω
   push : ∀ {R F L b X B x} → State w m R F → Coherent L B F → b ⊑ m →
-         HasRank L w b X x → State w m (R ⊕ s X) (update L B F x)
+         HasRank L w b X x → State w m (R +ᴿ s X) (update L B F x)
 
 time : Rank → Rank → Rank
-time m R = U m ⊕ s R
+time m R = U m +ᴿ s R
 
-singleTime : ∀ {j Z k m} → j ⊑ k → k ≺ m → Z ≺ U j → time k (bot ⊕ s Z) ≺ U m
+singleTime : ∀ {j Z k m} → j ⊑ k → k ≺ m → Z ≺ U j → time k (bot +ᴿ s Z) ≺ U m
 singleTime {m = m} jk km small = closed (single (s m)) (U-lt km)
   (limU (closed (single (s m)) (pos (s m)) (limU (≺-trans small (U-lt (⊑-≺ jk km))))))
 
@@ -32,8 +31,8 @@ pastRead (push r _ _ t) = seeAdd (pastRead r) (seeS (rank-visible t))
 viewTime : ∀ {w m R F} → See w m → State w m R F → See w (time m R)
 viewTime e r = seeAdd (seeU e) (seeS (pastRead r))
 
-above : ∀ x y → x ≺ x ⊕ s y
-above x y = ≺-⊑ (⊑-≺ (left x y) (below-successor (x ⊕ y))) (proj₂ (add-s x y))
+above : ∀ x y → x ≺ x +ᴿ s y
+above x y = ≺-⊑ (⊑-≺ (left x y) (below-successor (x +ᴿ y))) (proj₂ (add-s x y))
 
 earlier : ∀ m {R R′} → R′ ≺ R → time m R′ ≺ time m R
 earlier m p = strict (U m) (s-lt p)
@@ -44,7 +43,7 @@ common {j = j} {d} pj pd vj vd with dec≤ (raw j) (raw d)
 ... | inj₁ q = d , pd , le q , ⊑-refl , vd
 ... | inj₂ q = j , pj , ⊑-refl , weak (lt q) , vj
 
-shorter : ∀ m R {T Z X} → s T ⊕ s Z ⊑ X → time m (R ⊕ s T ⊕ s Z) ≺ time m (R ⊕ s X)
+shorter : ∀ m R {T Z X} → s T +ᴿ s Z ⊑ X → time m (R +ᴿ s T +ᴿ s Z) ≺ time m (R +ᴿ s X)
 shorter m R {T} {Z} {X} e = earlier m
   (⊑-≺ (proj₁ (assoc R (s T) (s Z))) (strict R (⊑-≺ e (below-successor X))))
 
@@ -55,8 +54,8 @@ scope (push r coh e t) = mapB (λ q → push (proj₁ q) coh e (proj₂ q))
 
 module LastTree {w m R F J b a X f} (src : b ⊑ m) (dst : a ⊑ m)
      (held : ∀ {v} → Holds v m f → See v m × State v m R F × Level J v a)
-     (requirement : Extension w a m (time m (R ⊕ s X)) f)
-     (ih : ∀ {t} → t ≺ time m (R ⊕ s X) → PreservesRank t) where
+     (requirement : Extension w a m (time m (R +ᴿ s X)) f)
+     (ih : ∀ {t} → t ≺ time m (R +ᴿ s X) → PreservesRank t) where
   open Extension requirement
 
   module At {v} (pay : Holds v a condition) (rd : Ready v a) where
@@ -66,10 +65,10 @@ module LastTree {w m R F J b a X f} (src : b ⊑ m) (dst : a ⊑ m)
     tgt = proj₂ (proj₂ (held old))
 
     look : ∀ {L x} → HasRank L u b X x → Step L u b X x
-    look t = open-tree (smaller (⊑-≺ (U-mono src) (above (U m) (R ⊕ s X)))
+    look t = open-tree (smaller (⊑-≺ (U-mono src) (above (U m) (R +ᴿ s X)))
                             (seeU (see-level t))) t
 
-    job : ∀ {k S H I j} → time k S ≺ time m (R ⊕ s X) → See u k → State u k S H →
+    job : ∀ {k S H I j} → time k S ≺ time m (R +ᴿ s X) → See u k → State u k S H →
           j ⊑ k → Level I u j → Rankable I u j (just (H I))
     job e p h = ih e ⊑-refl (smaller e (viewTime p h)) p h
 
@@ -95,7 +94,7 @@ module LastTree {w m R F J b a X f} (src : b ⊑ m) (dst : a ⊑ m)
     convert {I} ja tz db kd =
       let tz′ = enterLow ja (localT tz)
           k , km , jk , dk , vk = common (≺-⊑ ja dst) (≺-⊑ db src) (see-level tz′) (level-visible kd)
-      in job (≺-trans (singleTime jk km (rank-bound tz′)) (above (U m) (R ⊕ s X)))
+      in job (≺-trans (singleTime jk km (rank-bound tz′)) (above (U m) (R +ᴿ s X)))
              vk (push init (λ _ → refl) jk tz′) dk kd
 
   direct : ∀ L B p g → Coherent L B F →
@@ -140,21 +139,21 @@ module LastTree {w m R F J b a X f} (src : b ⊑ m) (dst : a ⊑ m)
                                       (λ i → target coh (branch i)) n))
       where
       G = λ z → update L B F (g z) J
-      kept : Bounded J v a Y (keep L J (p , G) J (id⇒ _))
+      kept : Bounded J v a Y (overStrictExtensions L J (p , λ z → G (just z)) J (id⇒ _))
       kept = Traverse.finish L p J G requirement (direct L B p g coh arg) pay rd (move (local-level tgt))
       path = locate L (just p)
       level = sendL path pl
 
       address = feedback-index L B p g
       branch : ∀ n → Bounded L u b X (g (address n))
-      branch Nat.zero = subst (λ z → Bounded L u b X (g z)) (coe≤-zero L (just p))
+      branch nothing = subst (λ z → Bounded L u b X (g z)) (coe≤-zero L (just p))
         (ask _ (pull path (zero-rank (at< L p) (level-visible level))))
-      branch (Nat.suc n) =
-        let _ , e , t = branch n
+      branch (sup 𝟏 h) =
+        let n = h tt
+            _ , e , t = branch n
             Z , k = sub coh e t (weak (≺-⊑ db src)) level
-            h = subst (HasRank (at< L p) u d Z)
-                  (sym (cong just (update-at {F = F} coh p (g (address n))))) k
-        in ask _ (pull path h)
+        in at-position L (just p) (update-at {F = F} coh p (g (address n)))
+             (λ z → Bounded L u b X (g z)) (ask _ (pull path k))
 
   frame : ∀ L B {x} → Coherent L B F → (∀ {v} → Holds v m f → HasRank L v b X x) →
           Rankable J w a (just (update L B F x J))
@@ -167,7 +166,7 @@ step t ih {m = m} q fit vm (push {R} {L = L} {X = X} {B = B} past coh src arg) d
   with pairB (pairB (own-level vm) (pairB (scope past) (liftB dst (local-level tgt))))
              (liftB src (localT arg))
 ... | pack pay k = LastTree.frame src dst (λ e → proj₁ (k e))
-  (extend dst (above (U m) (R ⊕ s X)) (level-visible tgt) pay fit)
+  (extend dst (above (U m) (R +ᴿ s X)) (level-visible tgt) pay fit)
   (λ d → ih (≺-⊑ d q)) L B coh (λ e → proj₂ (k e))
 
 run : ∀ {w m R F J a} → Fit w (time m R) → See w m → State w m R F →

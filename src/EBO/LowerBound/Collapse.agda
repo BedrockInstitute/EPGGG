@@ -47,7 +47,7 @@ module Bounded (k : T) (nk : NF k)
   convert-below m (successor {t} {a = U} h) B bB a la β cov P d n l = transport (sym e)
     (weaken (add-support a
       (convert-below m h B bB a la β cov P d (nf-left V n′) (left-bd V [1] {k} l′))
-      (seed m B a β t (cov n[] level-zero))) (nth 1))
+      (seed m B a β t (cov n[] level-zero))) (nth (S nothing)))
     where
     V = P ++ U
     [1] = Ωt []
@@ -71,7 +71,7 @@ module Bounded (k : T) (nk : NF k)
     e = ++-assoc P U V
     n′ = subst NF (sym e) n
     l′ = subst (_<ᵀ Ωs k) (sym e) l
-  convert-below m (at-start {p} {g} ni li h) B bB a la β cov P d n l = chain-in m B p g a β 1
+  convert-below m (at-start {p} {g} ni li h) B bB a la β cov P d n l = chain-in m B p g a β (S nothing)
     (convert-below m (h _ (floor-first m B p g bB ni li)) B bB a la β cov P d n l)
   convert-below m (indexed {p} {g} {d = i} {a = U} c ni li h) B bB a la β cov P d n l =
     keep-indexed m B p g a β nk la ni li lt n (rec ni lt) c′ branch
@@ -100,12 +100,12 @@ convert k nk (acc rs) j D ld y ny l z d =
 returned : ∀ {k} → NF k → Returns k
 returned {k} nk = convert k nk (wf nk)
 
-record Match (m : Subscript) (B : Starts m) (P : T) : Set where
+record Match (m : Ord∞) (B : Starts m) (P : T) : Set where
   constructor matched
   field
     ground : Floor m B
     hit : ∀ p {i} → NF i → Level (at< m p) i → NF (C i P) →
-          Supports (at< m p) (C i P) (just (B p))
+          Supports (at< m p) (C i P) (just (start-at m B p))
 open Match
 
 snoc-rep : ∀ n (x : PT) → (replicate n x ++ x ∷ []) ≡ replicate (sn n) x
@@ -115,9 +115,9 @@ snoc-rep (sn n) x = cong (x ∷_) (snoc-rep n x)
 copies : ∀ a (β : Ord⁺ a) x → Supports a (x ∷ []) (just β) →
          ∀ n → Supports a (replicate n x) (just (Σω (λ _ → β)))
 copies a β x d zn = empty
-copies a β x d (sn n) = weaken (prefix n) (nth n)
+copies a β x d (sn n) = weaken (prefix n) (nth (fromStandard n))
   where
-  prefix : ∀ j → Supports a (replicate (sn j) x) (partialSum (λ _ → just β) j)
+  prefix : ∀ j → Supports a (replicate (sn j) x) (partialSum (λ _ → just β) (fromStandard j))
   prefix zn = d
   prefix (sn j) = transport (sym (snoc-rep (sn j) x)) (add-support a (prefix j) d)
 
@@ -156,13 +156,13 @@ push m@(sup s f) (append {t = x} {c} {a = U} {b = V} h w) B P mb a β cov r nr l
   e = cong (C r) (++-assoc P U V)
   n′ = subst NF (sym e) n
   match-at : ∀ z {i} → NF i → Level (at< (f c) z) i → NF (C i (P ++ U)) →
-             Supports (at< (f c) z) (C i (P ++ U)) (just (component-starts f B x c z))
+             Supports (at< (f c) z) (C i (P ++ U)) (just (start-at (f c) (component-starts f B x c) z))
   match-at z {i} ni li nx = along m x B m p (B p)
-      (push m h B P mb (at< m p) (B p) (ground mb p) i ni li
+      (push m h B P mb (at< m p) (start-at m B p) (ground mb p) i ni li
         (hit mb p ni li (ψ-left i P U nx)) nx)
-    where p = inj₂ (c , just z)
+    where p = inj₂ c , just z
 push m (at-start {p} {g} ni li h) B P mb a β cov r nr lr d n =
-  chain-in m B p g a β 1 (push m (h _ (floor-first m B p g (ground mb) ni li))
+  chain-in m B p g a β (S nothing) (push m (h _ (floor-first m B p g (ground mb) ni li))
     B P mb a β cov r nr lr d n)
 push m (indexed {p} {g} {d = i} {a = U} c ni li h) B P mb a β cov r nr lr d n
   with collapse-case r (P ++ U) (cof++Ω P U c)
@@ -175,7 +175,7 @@ push m (indexed {p} {g} {d = i} {a = U} c ni li h) B P mb a β cov r nr lr d n
     (subst NF e (normal-Ω n ca ny ly)))
     where e = trans (eq y) (cong (C r) (fsT++ P U y c))
 ... | iterated le ca eq = limit ca λ j → transport (e j)
-  (chain-in m B p g a β (sn j) (push m (h (γ j) (ng j) (lg j) (z j) (address j))
+  (chain-in m B p g a β (fromStandard (sn j)) (push m (h (γ j) (ng j) (lg j) (z j) (address j))
     B P mb a β cov r nr lr d (subst NF (e j) (cl-fsn-NF n ca j))))
   where
   D = at< m p
@@ -184,13 +184,13 @@ push m (indexed {p} {g} {d = i} {a = U} c ni li h) B P mb a β cov r nr lr d n
   γ = γT (P ++ U) i
   ng = nf-γ n c′ le
   lg = γ-bound c′
-  z = λ j → addr m B p g (sn j)
+  z = λ j → addr m B p g (fromStandard (sn j))
   e = λ j → trans (eq j) (cong (C r) (fsT++ P U (γ j) c))
   address : ∀ j → SupportsAt m p (γ j) (z j)
   address zn = floor-first m B p g (ground mb) ni li
-  address (sn j) = deliver m B p g (sn j) (transport e′
+  address (sn j) = deliver m B p g (fromStandard (sn j)) (transport e′
     (push m (h (γ j) (ng j) (lg j) (z j) (address j))
-      B P mb D (B p) (ground mb p) i ni ld (hit mb p ni ld (ψ-left i P (fsT U (γ j)) ny)) ny))
+      B P mb D (start-at m B p) (ground mb p) i ni ld (hit mb p ni ld (ψ-left i P (fsT U (γ j)) ny)) ny))
     where
     e′ = cong (C i) (fsT++ P U (γ j) c)
     ny = subst NF e′ (ng (sn j))
@@ -200,7 +200,7 @@ push m (interval {p} {g} {d = i} {a = U} {X} v ni li h w) B P mb a β cov r nr l
     (λ θ t ny gb z u → push m (w θ t ny (gb-pre P (gb-ψ r (inj₁ lt) gb)) z u)
       B P mb a β cov r nr lr d n)
   where va = gap-ψ r lt (sucT≤ lt) (gap-pre P v)
-... | inj₁ le = chain-in m B p g a β 1
+... | inj₁ le = chain-in m B p g a β (S nothing)
   (push m (w (P ++ X) pos ny (gb-pre P (nfp-g (nf-hd ny))) _ address)
     B P mb a β cov r nr lr d n)
   where
@@ -210,7 +210,7 @@ push m (interval {p} {g} {d = i} {a = U} {X} v ni li h w) B P mb a β cov r nr l
   nu = nfp-a (nf-hd n)
   ny = gate-NF (cut v′) le ni (normal v′ nu) n
   pos = <-≤ []< (low v′ nu)
-  address : SupportsAt m p (C i (P ++ X)) (addr m B p g 1)
-  address = deliver m B p g 0
-    (push m (h nothing) B P mb D (B p) (ground mb p) i ni ld
+  address : SupportsAt m p (C i (P ++ X)) (addr m B p g (S nothing))
+  address = deliver m B p g nothing
+    (push m (h nothing) B P mb D (start-at m B p) (ground mb p) i ni ld
       (hit mb p ni ld (ψ-left i P X ny)) ny)

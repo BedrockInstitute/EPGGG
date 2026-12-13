@@ -3,9 +3,8 @@
 -- Ω(Λ), then collapse each of those sums and take partial sums again.
 module EBO.Tree.FundamentalSequence where
 
-open import EBO.Tree
+open import EBO.Tree.Paths
 open import Data.Maybe.Base using (nothing; just)
-open import Data.Nat.Base using (ℕ)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 lifted-Ω : ℕ → Ord Λ
@@ -20,7 +19,7 @@ root = refl
 b[_] : ℕ → Ord zero
 b[ n ] = partialSum (λ k → just (collapse-prefix k)) n
 
-first-branch : b[ 0 ] ≡ just (Σω λ _ → Ω zero)
+first-branch : b[ nothing ] ≡ just (Σω λ _ → Ω zero)
 first-branch = refl
 
 first-step : ∀ n → FGH (ψ₀ Λ) n ≡ FGH b[ n ] n

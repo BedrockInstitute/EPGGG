@@ -6,8 +6,8 @@ module EBO.LowerBound.Support where
 open import EBO.LowerBound.Intervals public
 open import EBO.LowerBound.Subtrees public using (_⋖_; next; nth; root; left; lift; join; shift; origin)
 open import EBO.Tree.Occurrences public
-open SignatureTree using (arity; _[_])
-open import Data.Nat.Base public using (ℕ) renaming (zero to zn; suc to sn)
+open import Data.Container.Core using (Shape)
+open import Data.Nat.Base public using () renaming (zero to zn; suc to sn)
 open import Data.Empty using (⊥)
 open import Data.Unit.Base using (tt)
 
@@ -28,11 +28,11 @@ data Branch (H : Set) (L : T → Set) (S K : T → H → Set) (o : H) : T → Se
 At : Set → Set₁
 At H = (T → Set) × (T → H → Set)
 
-data Support (m : Subscript) (F : (p : Occurrence< m) → At (Fibre< m p))
-             (K : (c : arity (signatureTree m)) → T → Tree⁺ (signatureTree m [ c ]) → Set) :
+data Support (m : Ord∞) (F : (p : Occurrence< m) → At (Fibre< m p))
+             (K : (c : Shape (Branches m)) → T → Position (Branches m) c → Set) :
              T → Ord m → Set where
   empty : ∀ {t} → Support m F K [] t
-  successor : ∀ {t a} → Support m F K a t → Support m F K (sucT a) (just (suc t))
+  successor : ∀ {t a} → Support m F K a t → Support m F K (sucT a) (just (S⁺ t))
   limit : ∀ {t a} → cofinality a ≡ cω → (∀ n → Support m F K (fsn a n) t) → Support m F K a t
   weaken : ∀ {t u a} → Support m F K a t → t ⋖ u → Support m F K a u
   append : ∀ {t c w a b} → Support m F K a t → K c b w → Support m F K (a ++ b) (just (t +↑[ c ] w))
@@ -47,24 +47,24 @@ data Support (m : Subscript) (F : (p : Occurrence< m) → At (Fibre< m p))
        Support m F K a (just (limᵢ (p , g)))
 
 mutual
-  Level : Subscript → T → Set
+  Level : Ord∞ → T → Set
   Level m = Lev (Component m) (Predecessor m)
-  Component Predecessor : Subscript → T → Set
+  Component Predecessor : Ord∞ → T → Set
   Component zero = λ _ → ⊥
   Component (sup 𝟏 h) = Level (h tt)
   Component (sup ω h) k = Σ ℕ λ n → Level (h n) k
-  Component (sup (ord j) h) = Branch (Ord j) (Level j) (Supports j) (λ k c → Level (h c) k) nothing
+  Component (sup (higher∞ j) h) = Branch (Ord j) (Level j) (Supports j) (λ k c → Level (h c) k) nothing
   Predecessor (sup 𝟏 h) = Level (h tt)
   Predecessor _ = λ _ → ⊥
 
-  Supports : (m : Subscript) → T → Ord m → Set
+  Supports : (m : Ord∞) → T → Ord m → Set
   Supports m = Support m (slot m) (ComponentSupport m)
-  ComponentSupport : ∀ m (c : arity (signatureTree m)) → T → Tree⁺ (signatureTree m [ c ]) → Set
+  ComponentSupport : ∀ m (c : Shape (Branches m)) → T → Position (Branches m) c → Set
   ComponentSupport (sup s h) c u w = Supports (h c) u (just w)
 
   slot : ∀ m (p : Occurrence< m) → At (Fibre< m p)
-  slot (sup s h) (inj₂ (c , p)) = info (h c) p
-  slot (sup (ord j) h) (inj₁ p) = info j p
+  slot (sup s h) (inj₂ c , p) = info (h c) p
+  slot (sup (higher∞ j) h) (inj₁ _ , p) = info j p
   info : ∀ m (p : Occurrence≤ m) → At (Fibre≤ m p)
   info m nothing = Level m , Supports m
   info m (just p) = slot m p
@@ -76,9 +76,9 @@ SupportsAt m p = proj₂ (slot m p)
 
 open-slot : ∀ m p → (∀ {i} → proj₁ (info m p) i → Level (at≤ m p) i)
                   × (∀ {i z} → Supports (at≤ m p) i z → proj₂ (info m p) i (coe≤ m {p} z))
-open-slot m nothing = (λ x → x) , (λ x → x)
-open-slot (sup s h) (just (inj₂ (c , p))) = open-slot (h c) p
-open-slot (sup (ord j) h) (just (inj₁ p)) = open-slot j p
+open-slot m nothing = (λ x → x) , (λ {i} → coe≤-root m (Supports m i))
+open-slot (sup s h) (just (inj₂ c , p)) = open-slot (h c) p
+open-slot (sup (higher∞ j) h) (just (inj₁ _ , p)) = open-slot j p
 
 level-at : ∀ m p {i} → LevelAt m p i → Level (at< m p) i
 level-at m p = proj₁ (open-slot m (just p))
@@ -88,4 +88,4 @@ inject m p = proj₂ (open-slot m (just p))
 Covers : ∀ m → Ord⁺ m → Set
 Covers m β = ∀ {k} → NF k → Level m k → Supports m (Ωt k) (just β)
 Floor : ∀ m → Starts m → Set
-Floor m B = ∀ p → Covers (at< m p) (B p)
+Floor m B = ∀ p → Covers (at< m p) (start-at m B p)

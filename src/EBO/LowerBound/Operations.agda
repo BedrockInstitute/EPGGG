@@ -1,6 +1,7 @@
 {-# OPTIONS --safe --without-K --lossy-unification #-}
 -- Addition, the action on subscripts and the trees Ω preserve support.
 module EBO.LowerBound.Operations where
+open import Data.Unit.Base using (tt)
 
 open import EBO.LowerBound.Support public
 open import EBO.Notation.BranchLaws public
@@ -48,8 +49,9 @@ right-support : ∀ m (x : Ord m) {y a} → Supports m a y → Supports m a (x +
 right-support m x = add-support m {x = x} empty
 
 series : ∀ m (f : ℕ → Ord⁺ m) n {a} → Supports m a (just (f n)) → Supports m a (just (Σω f))
-series m f zn p = weaken p (nth zn)
-series m f (sn n) p = weaken (right-support m (partialSum (λ i → just (f i)) n) p) (nth (sn n))
+series m f nothing p = weaken p (nth nothing)
+series m f n@(just (sup⁺ 𝟏 h _)) p =
+  weaken (right-support m (partialSum (λ i → just (f i)) (h tt)) p) (nth n)
 
 move-level : ∀ m {x y : Ord m} → x ⋖ y → ∀ a {i} → Level (a +[ m ] x) i → Level (a +[ m ] y) i
 move-level m next a l = in-component l
@@ -87,23 +89,26 @@ read-support m (interval {p} v nd ld q r) a {P} l =
 omega : ∀ m → Covers m (Ω m)
 omega zero n level-zero = successor empty
 omega (sup 𝟏 h) n level-zero = weaken (append empty (successor empty)) root
-omega (sup ω h) n level-zero = weaken (append empty (omega (h 0) n[] level-zero)) (nth 0)
-omega (sup (ord j) h) n level-zero = weaken (append empty (omega (h nothing) n[] level-zero)) root
+omega (sup ω h) n level-zero = weaken (append empty (omega (h nothing) n[] level-zero)) (nth nothing)
+omega (sup (higher∞ j) h) n level-zero = weaken (append empty (omega (h nothing) n[] level-zero)) root
 omega m {k} n (level-limit e l) = limit (cof-Ωω k e) λ i →
   transport (fsn-Ωω k i e) (omega m (cl-fsn-NF n e i) (l i))
 omega (sup 𝟏 h) n (level-suc {i} l) = indexed (cof-Ωs i) (suc-nf n) l λ y ny lt c t →
-  transport (fsT-Ωs i y) (append empty (weaken t next))
-omega (sup 𝟏 h) n (in-component l) = at-start n l λ c t → append empty (weaken t next)
+  transport (fsT-Ωs i y) (append empty (weaken (coe≤-root (h tt) (Supports (h tt) y) t) next))
+omega (sup 𝟏 h) {k} n (in-component l) = at-start n l λ c t →
+  append empty (weaken (coe≤-root (h tt) (Supports (h tt) (Ωt k)) t) next)
 omega m@(sup ω h) n (in-component (i , l)) = series m (λ j → nothing +↑[ j ] Ω (h j)) i
   (append empty (omega (h i) n l))
-omega (sup (ord j) h) n (in-component (at-zero l)) = weaken (append empty (omega (h nothing) n l)) root
-omega (sup (ord j) h) n (in-component (at-omega nd ld f)) =
-  at-start nd ld λ c t → append empty (omega (h c) n (f c t))
-omega (sup (ord j) h) {k} n (in-component (at-limit e nd ld f)) = indexed (cof-ΩΩ k e) nd ld λ y ny lt c t →
-  transport (fsT-ΩΩ k y e) (append empty (omega (h c) (normal-Ω n e ny lt) (f y ny lt c t)))
-omega (sup (ord j) h) n (in-component (at-interval v nd ld f g)) =
-  interval (gap-Ω v) nd ld (λ c → append empty (omega (h c) (normal v n) (f c))) λ θ t u w c q →
-    append empty (omega (h c) n (g θ t u (λ i → w (into-head (nf-Ω (normal v n)) i)) c q))
+omega (sup (higher∞ j) h) n (in-component (at-zero l)) = weaken (append empty (omega (h nothing) n l)) root
+omega (sup (higher∞ j) h) n (in-component (at-omega nd ld f)) =
+  at-start nd ld λ c t → append empty (omega (h _) n (f _ (coe≤-root j (Supports j (Ωt _)) t)))
+omega (sup (higher∞ j) h) {k} n (in-component (at-limit e nd ld f)) = indexed (cof-ΩΩ k e) nd ld λ y ny lt c t →
+  transport (fsT-ΩΩ k y e) (append empty (omega (h _) (normal-Ω n e ny lt)
+    (f y ny lt _ (coe≤-root j (Supports j y) t))))
+omega (sup (higher∞ j) h) n (in-component (at-interval v nd ld f g)) =
+  interval (gap-Ω v) nd ld (λ c → append empty (omega (h _) (normal v n) (f _))) λ θ t u w c q →
+    append empty (omega (h _) n (g θ t u (λ i → w (into-head (nf-Ω (normal v n)) i)) _
+      (coe≤-root j (Supports j _) q)))
 
 floor-Ω-starts : ∀ j → Floor j (Ω-starts j)
-floor-Ω-starts j p = omega (at< j p)
+floor-Ω-starts j p = subst (Covers (at< j p)) (sym (read-carry j (just p) (Ω (at< j p)))) (omega (at< j p))

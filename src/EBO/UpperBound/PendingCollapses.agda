@@ -2,10 +2,11 @@
 -- A valid schedule lists pending collapses with decreasing indices and increasing caps.
 module EBO.UpperBound.PendingCollapses where
 
+import Data.Nat.Base as Nat
 open import EBO.UpperBound.Budget public
 open import Data.List.Base public using (List)
 
-Schedule : ℕ → Set
+Schedule : Nat.ℕ → Set
 Schedule n = List (Pending n)
 
 open import Data.List.Membership.Propositional public using () renaming (_∈_ to At)
@@ -34,9 +35,9 @@ Views : ∀ {n} → Schedule n → Rank → Set
 Views rs x = Every rs (λ r → Has r x)
 
 π : ∀ {n} → Pending n → Rank → Rank
-π r x = ψ (level r) (cap r ⊕ x)
+π r x = ψ (level r) (cap r +ᴿ x)
 
-π-head : ∀ {n} {r : Pending n} {x} → Has r (cap r) → Has r x → Head (level r) (cap r ⊕ x)
+π-head : ∀ {n} {r : Pending n} {x} → Has r (cap r) → Has r x → Head (level r) (cap r +ᴿ x)
 π-head {r = r} {x} h g = ψ-head (≺-⊑ (positive r) (left (cap r) x))
   (inUp (left (cap r) x) (inPlus h g))
 
@@ -102,7 +103,7 @@ runSmall : ∀ {n} {rs : Schedule n} {x} → Valid rs → Allowed rs x → run r
 runSmall {n} v f = preserve (_≺ limit n) v f
   (λ {r} _ h g _ _ → π-small {r = r} h g) (sizeOK f)
 
-module _ {n : ℕ} where
+module _ {n : Nat.ℕ} where
   front : ∀ {r} {xs : Schedule n} ys → At r xs → At r (xs ++ ys)
   front ys p = ∈-++⁺ˡ p
 

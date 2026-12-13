@@ -8,9 +8,9 @@ We compare them by interpreting both in the same type of Brouwer trees.
 {-# OPTIONS --safe --without-K #-}
 module EBO.Statement where
 
-open import EBO.Tree as Tree using (Subscript; Ord; fold)
+open import EBO.Tree as Tree using (Ord; fold; algebra)
 open import EBO.Notation using (HC; h0; h1; hω; CollapsedTowerHC)
-open import Data.Nat.Base using (ℕ)
+import Data.Nat.Base as Nat
 ```
 
 ## A common type of trees
@@ -19,17 +19,19 @@ Let $B$ be the type of well-founded trees for $X\mapsto 1+X+X^{\mathbb N}$.
 Its three constructors give zero, successor and countable limit.
 Every sequence is allowed, even a constant one.
 
-The fold `realiseTree` forgets the step proofs carried by a tree at level zero.
-It preserves the branches and their indices.
+The fold `realiseTree` forgets the step proofs of a countable tree.
+Its branches are indexed by finite trees. To obtain the branch at a standard natural number $n$,
+we evaluate the family at $S^n(0)$. The [finite-tree isomorphism](Tree/Naturals.lagda.md)
+proves that this enumerates each argument exactly once.
 
 ```agda
 data BrouwerTree : Set where
   zero : BrouwerTree
   suc  : BrouwerTree → BrouwerTree
-  lim  : (ℕ → BrouwerTree) → BrouwerTree
+  lim  : (Nat.ℕ → BrouwerTree) → BrouwerTree
 
-realiseTree : Ord Subscript.zero → BrouwerTree
-realiseTree = fold zero suc lim
+realiseTree : Ord Tree.zero → BrouwerTree
+realiseTree = fold (algebra zero suc λ f → lim λ n → f (Tree.BigNumber.fromStandard n))
 ```
 
 The three rules of `HC` match the same constructors. The map `realiseTerm` reads a derivation as a tree.
@@ -63,7 +65,8 @@ data _≼_ : BrouwerTree → BrouwerTree → Set where
 
 ## The theorem
 
-Let $b$ denote `realiseTree (Tree.ψ₀ Tree.Λ)`. There exists a family $h$ of derivations for the terms $r_n$.
+For a tree $b$, `BoundsFor b` packages a witness and the two comparisons below.
+We take $b$ to be `realiseTree (Tree.ψ₀ Tree.Λ)`. There exists a family $h$ of derivations for the terms $r_n$.
 For **every** such family we have
 
 $$
@@ -78,9 +81,12 @@ In fact the first branch on each side represents $\omega$, with its sequence sta
 the [lower bound](LowerBound.agda) and the [upper bound](UpperBound.agda).
 
 ```agda
-record Bounds : Set where
+record BoundsFor (b : BrouwerTree) : Set where
   field
     witness : CollapsedTowerHC
-    lower   : ∀ h → realiseNotation h ≼ realiseTree (Tree.ψ₀ Tree.Λ)
-    upper   : ∀ h → realiseTree (Tree.ψ₀ Tree.Λ) ≼ realiseNotation h
+    lower   : ∀ h → realiseNotation h ≼ b
+    upper   : ∀ h → b ≼ realiseNotation h
+
+Bounds : Set
+Bounds = BoundsFor (realiseTree (Tree.ψ₀ Tree.Λ))
 ```

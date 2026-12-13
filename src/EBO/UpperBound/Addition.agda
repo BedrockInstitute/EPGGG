@@ -190,37 +190,37 @@ private
             p <ᵀ q +ᵀ z → b <ᵀ z → p +ᵀ b <ᵀ q +ᵀ z
   protect p q z (_ , refl) = last q z p
 
-infixl 6 _⊕_
+infixl 6 _+ᴿ_
 opaque
-  _⊕_ : Rank → Rank → Rank
-  x ⊕ y = code (raw x +ᵀ raw y) (nf-add (nf x) (nf y))
+  _+ᴿ_ : Rank → Rank → Rank
+  x +ᴿ y = code (raw x +ᵀ raw y) (nf-add (nf x) (nf y))
 
-  right : ∀ x y → y ⊑ x ⊕ y
+  right : ∀ x y → y ⊑ x +ᴿ y
   right x y = le (rightᵀ (nf x) (nf y))
 
-  left : ∀ x y → x ⊑ x ⊕ y
+  left : ∀ x y → x ⊑ x +ᴿ y
   left x y = le (leftᵀ (nf x) (raw y))
 
-  mono : ∀ {x x′ y y′} → x ⊑ x′ → y ⊑ y′ → x ⊕ y ⊑ x′ ⊕ y′
+  mono : ∀ {x x′ y y′} → x ⊑ x′ → y ⊑ y′ → x +ᴿ y ⊑ x′ +ᴿ y′
   mono {x} {x′} {y} p q = le (monoᵀ (nf x) (nf x′) (nf y) (unle p) (unle q))
 
-  strict : ∀ x {y y′} → y ≺ y′ → x ⊕ y ≺ x ⊕ y′
+  strict : ∀ x {y y′} → y ≺ y′ → x +ᴿ y ≺ x +ᴿ y′
   strict x p = lt (strictᵀ (raw x) (unlt p))
 
-  assoc : ∀ x y z → Equivalent ((x ⊕ y) ⊕ z) (x ⊕ (y ⊕ z))
+  assoc : ∀ x y z → Equivalent ((x +ᴿ y) +ᴿ z) (x +ᴿ (y +ᴿ z))
   assoc x y z = gl (assocᵀ (raw x) (raw y) (raw z))
 
-  add-s : ∀ x y → Equivalent (x ⊕ s y) (s (x ⊕ y))
+  add-s : ∀ x y → Equivalent (x +ᴿ s y) (s (x +ᴿ y))
   add-s x y = gl (add-sᵀ (raw x) (raw y))
 
-  closed : ∀ {x y z} → principal z → x ≺ z → y ≺ z → x ⊕ y ≺ z
+  closed : ∀ {x y z} → principal z → x ≺ z → y ≺ z → x +ᴿ y ≺ z
   closed {x} {y} {z} e p q = lt (close (raw z) e (unlt p) (unlt q))
     where
     close : ∀ t → (Σ PT λ h → t ≡ (h ∷ [])) → raw x <ᵀ t → raw y <ᵀ t → (raw x +ᵀ raw y) <ᵀ t
     close .(_ ∷ []) (_ , refl) = closedᵀ (nf x)
 
-  add-G : ∀ x y {q z} → InG q z (raw (x ⊕ y)) → InG q z (raw x) ⊎ InG q z (raw y)
+  add-G : ∀ x y {q z} → InG q z (raw (x +ᴿ y)) → InG q z (raw x) ⊎ InG q z (raw y)
   add-G x y = g-add (raw x) (raw y)
 
-  under : ∀ {p q x y} → principal y → p ≺ q ⊕ y → x ≺ y → p ⊕ x ≺ q ⊕ y
+  under : ∀ {p q x y} → principal y → p ≺ q +ᴿ y → x ≺ y → p +ᴿ x ≺ q +ᴿ y
   under {p} {q} {x} {y} e l r = lt (protect (nf p) (nf q) (nf y) e (unlt l) (unlt r))

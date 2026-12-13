@@ -3,6 +3,7 @@
 -- An extension supplies bounds C < K j < Y and transfers those constraints.
 module EBO.UpperBound.Environment where
 
+import Data.Nat.Base as Nat
 open import EBO.UpperBound.RankOrder public hiding (𝟏)
 open import EBO.UpperBound.Addition public
 open import EBO.UpperBound.PendingCollapses as R public using (Constraint)
@@ -13,7 +14,7 @@ open import EBO.Notation.Tower using (depth; high)
 record Env : Set where
   constructor env
   field
-    key : ℕ
+    key : Nat.ℕ
     rows : Schedule key
     legal : Valid rows
 open Env public
@@ -74,7 +75,7 @@ opaque
   seeS g {r} p = R.inS (R.positive r) (g p)
   seeW : ∀ {w x} → See w x → See w (W x)
   seeW g {r} p = R.inW (R.positive r) (g p)
-  seeAdd : ∀ {w x y} → See w x → See w y → See w (x ⊕ y)
+  seeAdd : ∀ {w x y} → See w x → See w y → See w (x +ᴿ y)
   seeAdd f g p = R.inPlus (f p) (g p)
   shrink : ∀ {w x y} → x ⊑ y → See w x → Fit w y → Fit w x
   shrink {w} l v f = proj₁ (R.restrict (legal w) l v f)

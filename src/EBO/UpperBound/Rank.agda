@@ -7,9 +7,7 @@ open import EBO.UpperBound.Environment public
 open import EBO.Tree.Occurrences public
 open import Data.Container.Core public using (_⇒_; _▷_)
 open import Data.Container.Morphism public using (_∘_) renaming (id to id⇒)
-open import Data.Nat.GeneralisedArithmetic public using () renaming (fold to iterate)
 open import Function.Base public using (id)
-open SignatureTree using (arity; _[_])
 open import EBO.WellFoundedness.NormalForms using (Acc′; acc; wf)
 
 module _ {ℓ} {A : Rank → Set ℓ} where
@@ -26,11 +24,11 @@ record Site (X : Set) : Set₁ where
     tree : Env → Rank → Rank → X → Set
 open Site
 
-data Seal (L : Subscript) (b : Rank) (F : Env → Set) (w : Env) : Set where
+data Seal (L : Ord∞) (b : Rank) (F : Env → Set) (w : Env) : Set where
   seal : Box w b (λ v → See v b × (Ready v b → F v)) → Seal L b F w
 
-module _ (L : Subscript) (slot : ∀ p → Site (Fibre< L p))
-         (componentRank : ∀ i → Env → Rank → Rank → Tree (signatureTree L [ i ]) → Set) where
+module _ (L : Ord∞) (slot : ∀ p → Site (Fibre< L p))
+         (componentRank : ∀ i → Env → Rank → Rank → Maybe (Position (Branches L) i) → Set) where
   mutual
     data Cert (w : Env) (b X : Rank) (x : Ord L) : Set where
       ranked : X ≺ U b → Box w b (λ v → See v b × See v X ×
@@ -38,34 +36,34 @@ module _ (L : Subscript) (slot : ∀ p → Site (Fibre< L p))
 
     data Node (w : Env) (b X : Rank) : Ord L → Set where
       zero-node : Node w b X nothing
-      suc-node : ∀ {x Y} → Y ≺ X → Cert w b Y x → Node w b X (just (suc x))
+      suc-node : ∀ {x Y} → Y ≺ X → Cert w b Y x → Node w b X (just (S⁺ x))
       limit-node : ∀ {f} .{r} → (∀ n → Σ Rank λ Y → Y ≺ X × Cert w b Y (f n)) →
            Node w b X (just (lim f r))
       indexed-node : ∀ {p g d} → d ≺ b → U d ⊑ X → level (slot p) w d →
            (∀ z {Z} → tree (slot p) w d Z z → Σ Rank λ Y → Y ≺ X × Cert w b Y (g z)) →
            Node w b X (just (limᵢ (p , g)))
-      lift-node : ∀ {x i y c Y Z} → c ≺ b → s Y ⊕ s Z ⊑ X → Cert w b Y x → componentRank i w c Z (just y) →
+      lift-node : ∀ {x i y c Y Z} → c ≺ b → s Y +ᴿ s Z ⊑ X → Cert w b Y x → componentRank i w c Z (just y) →
            Node w b X (just (x +↑[ i ] y))
 
 mutual
-  Level : Subscript → Env → Rank → Set
+  Level : Ord∞ → Env → Rank → Set
   Level L w b = Seal L b (View L b) w
 
-  View : Subscript → Rank → Env → Set
+  View : Ord∞ → Rank → Env → Set
   View zero b w = ⊤
   View (sup 𝟏 h) b w = Σ Rank λ c → c ≺ b × Level (h tt) w c
   View (sup ω h) b w = ∀ i → Σ Rank λ c → c ≺ b × Level (h i) w c
-  View (sup (ord k) h) b w = Σ Rank λ d → d ≺ b × Level k w d ×
+  View (sup (higher∞ k) h) b w = Σ Rank λ d → d ≺ b × Level k w d ×
     (∀ z {Z} → HasRank k w d Z z → Σ Rank λ c → c ≺ b × Level (h z) w c)
 
-  HasRank : (L : Subscript) → Env → Rank → Rank → Ord L → Set
+  HasRank : (L : Ord∞) → Env → Rank → Rank → Ord L → Set
   HasRank L = Cert L (port< L) (componentRank L)
-  componentRank : ∀ L i → Env → Rank → Rank → Tree (signatureTree L [ i ]) → Set
+  componentRank : ∀ L i → Env → Rank → Rank → Maybe (Position (Branches L) i) → Set
   componentRank (sup r h) i = HasRank (h i)
 
   port< : ∀ L p → Site (Fibre< L p)
-  port< (sup r h) (inj₂ (i , p)) = port≤ (h i) p
-  port< (sup (ord k) h) (inj₁ p) = port≤ k p
+  port< (sup r h) (inj₂ i , p) = port≤ (h i) p
+  port< (sup (higher∞ k) h) (inj₁ _ , p) = port≤ k p
 
   port≤ : ∀ L p → Site (Fibre≤ L p)
   port≤ L nothing = site (Level L) (HasRank L)
@@ -91,9 +89,9 @@ record Pass {X Y} (l : Site X) (r : Site Y) (k : Y → X) : Set where
 open Pass public
 
 locate : ∀ L p → Pass (port≤ L p) (site (Level (at≤ L p)) (HasRank (at≤ L p))) (coe≤ L {p})
-locate L nothing = pass id id
-locate (sup r h) (just (inj₂ (i , p))) = locate (h i) p
-locate (sup (ord k) h) (just (inj₁ p)) = locate k p
+locate L nothing = pass id λ {w b X} → coe≤-root L (HasRank L w b X)
+locate (sup r h) (just (inj₂ i , p)) = locate (h i) p
+locate (sup (higher∞ k) h) (just (inj₁ _ , p)) = locate k p
 
 level-visible : ∀ {L w b} → Level L w b → See w b
 level-visible (seal p) = proj₁ (here p)

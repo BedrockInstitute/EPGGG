@@ -44,7 +44,7 @@ module Insert {n} (xs ys : Schedule n) (v : Valid (xs ++ ys)) (a m t : Rank) (f 
     (⊑-≺ (bot-le _) (proj₂ (restrict (validH old) (weak initial) (λ _ → in0) (onH old)) initial))
     (runSmall (validH old) (onH old))
   Γ = cap new
-  δ = Γ ⊕ limit n
+  δ = Γ +ᴿ limit n
   C = ψ a Γ
   Y = ψ a δ
   requirement = lock n & listT & localT C & localT Y
@@ -61,7 +61,7 @@ module Insert {n} (xs ys : Schedule n) (v : Valid (xs ++ ys)) (a m t : Rank) (f 
   yGood = ψ-head (≺-trans (positive new) room-δ)
     (inUp (weak room-δ) (inPlus self (inL n (positive new))))
   amt K : Rank → Rank
-  amt j = Γ ⊕ s j
+  amt j = Γ +ᴿ s j
   K j = ψ a (amt j)
   kGood : ∀ {j} → j ⊑ a → Head a (amt j)
   kGood {j} p = ψ-head (≺-⊑ (positive new) (left Γ (s j)))

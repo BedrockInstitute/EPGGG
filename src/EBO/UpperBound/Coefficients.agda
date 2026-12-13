@@ -6,7 +6,7 @@ module EBO.UpperBound.Coefficients where
 open import EBO.UpperBound.RankOrder public
 open import EBO.UpperBound.Addition public
 open import EBO.Notation.Tower using (nf-ΩT)
-open import Data.Nat.Base using (zero; suc)
+open import Data.Nat.Base as Nat using (zero; suc)
 open import Data.Sum.Base using (map₂; [_,_]′)
 
 cmp : ∀ x y → x ⊑ y ⊎ y ≺ x
@@ -106,9 +106,9 @@ quoteG {q} {h} {x} {a} l p g with hits (peakG (raw a) (nf x))
 ... | inj₂ i = lt (get g i′) , gen (λ j → get g (G-trans j i′))
   where i′ = G-mono (unle l) i
 
-d : ℕ → Rank
+d : Nat.ℕ → Rank
 d n = code (ΩTower n) (nf-ΩT n)
-limit : ℕ → Rank
+limit : Nat.ℕ → Rank
 limit n = W (d n)
 
 inD : ∀ {q h} n → bot ≺ h → In q h (d n)
@@ -162,10 +162,10 @@ in-ψ {q} {h} {a} {x} (head e) i g p = gen (subst (λ t → GB (raw q) t (raw h)
   (gp (gc _ k)) → get g k
   (gtl ()))
 
-inPlus : ∀ {q h x y} → In q h x → In q h y → In q h (x ⊕ y)
+inPlus : ∀ {q h x y} → In q h x → In q h y → In q h (x +ᴿ y)
 inPlus {x = x} {y} u v = gen λ i → [ get u , get v ]′ (add-G x y i)
 
-grow : ∀ p {y} → bot ≺ y → p ≺ p ⊕ y
+grow : ∀ p {y} → bot ≺ y → p ≺ p +ᴿ y
 grow p l = ⊑-≺ (left p bot) (strict p l)
 
 inL : ∀ {q h} n → bot ≺ h → In q h (limit n)

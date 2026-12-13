@@ -13,7 +13,7 @@ open import EBO.Notation.Branching using (cof0; ne)
 open import EBO.Notation.CountableClosure using (cl-fsn-NF)
 open import EBO.Notation.Cofinality using (cof-ω)
 open import Data.List.Base using ([]; _∷_)
-open import Data.Nat.Base using (ℕ)
+import Data.Nat.Base as Nat
 open import Data.Product.Base using (Σ; _×_; _,_)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Data.Empty using (⊥-elim)
@@ -54,7 +54,7 @@ Ranked : BrouwerTree → Set
 Ranked x = Σ T λ r → NF r × Ctbl r × Mark x r
 
 UnderTower : BrouwerTree → Set
-UnderTower x = Σ ℕ λ k → ∀ {y} → EBOψ k ⇓ y → B.suc x ≼ y
+UnderTower x = Σ Nat.ℕ λ k → ∀ {y} → EBOψ k ⇓ y → B.suc x ≼ y
 
 below : ∀ {x r} → NF r → Ctbl r → Mark x r → UnderTower x
 below nr c d with upper-index c

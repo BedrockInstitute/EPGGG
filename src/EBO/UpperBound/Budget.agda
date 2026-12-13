@@ -3,9 +3,10 @@
 -- are combined by taking a maximum, giving a sufficient prefix for the cap.
 module EBO.UpperBound.Budget where
 
+import Data.Nat.Base as Nat
 open import EBO.UpperBound.Coefficients public
 
-record Pending (n : ℕ) : Set where
+record Pending (n : Nat.ℕ) : Set where
   constructor cut
   field
     level pre budget : Rank
@@ -19,14 +20,14 @@ record Pending (n : ℕ) : Set where
   hi : limit n ≺ mark
   hi = ψ-floor topH nonempty
   cap : Rank
-  cap = pre ⊕ mark
+  cap = pre +ᴿ mark
   previous : pre ≺ cap
   previous = grow pre (≺-trans (pos (d n)) hi)
   aboveK : limit n ≺ cap
   aboveK = ≺-⊑ hi (right pre mark)
   positive : bot ≺ cap
   positive = ≺-trans (pos (d n)) aboveK
-  room : ∀ {x y} → x ≺ cap → y ≺ mark → x ⊕ y ≺ cap
+  room : ∀ {x y} → x ≺ cap → y ≺ mark → x +ᴿ y ≺ cap
   room {x} {y} = under {x} {pre} {y} {mark} (ψ-atom topH)
 open Pending public
 
@@ -35,12 +36,12 @@ Has r = In (level r) (cap r)
 
 infixr 5 _&_
 data Constraint : Set where
-  lock : ℕ → Constraint
+  lock : Nat.ℕ → Constraint
   localT : Rank → Constraint
   _&_ : Constraint → Constraint → Constraint
   clip : Rank → Constraint → Constraint
 
-BaseOK : ℕ → Constraint → Set
+BaseOK : Nat.ℕ → Constraint → Set
 BaseOK n (lock m) = n ≡ m
 BaseOK n (localT _) = ⊤
 BaseOK n (f & g) = BaseOK n f × BaseOK n g
