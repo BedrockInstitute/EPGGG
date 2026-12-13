@@ -15,8 +15,8 @@ defaults:
     shell: bash # bash -eo pipefail
 
 jobs:
-  # Agda 2.8.0.2 with standard-library 2.4: the example in the READMEs,
-  # then every Agda file under src/. The flags, including --safe, come from epggg.agda-lib.
+  # Agda 2.8.0.2 with standard-library 2.4: every Agda file under src/.
+  # The flags, including --safe, come from epggg.agda-lib.
   agda:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -49,27 +49,8 @@ jobs:
           echo "$PWD/agda-stdlib-${STDLIB_VERSION}/standard-library.agda-lib" > libraries
           test -f "$(cat libraries)"
 
-      - name: Typecheck the example in the READMEs
-        run: |
-          work="$RUNNER_TEMP/readme" && mkdir -p "$work"
-          for readme in README.md README.zh.md README.ja.md; do
-            {
-              echo '{-# OPTIONS --safe --without-K #-}'
-              echo 'module Example where'
-              echo 'open import Agda.Builtin.Nat using (zero; suc) renaming (Nat to ℕ)'
-              awk '/^```agda$/ { p = 1; next } /^```$/ { p = 0 } p' "$readme"
-            } > "$work/Example.agda"
-            grep -q '^data Ord' "$work/Example.agda"
-            echo "== $readme"
-            (cd "$work" && agda --no-libraries Example.agda)
-          done
-
       - name: Typecheck src
         run: |
-          if [ ! -d src ]; then
-            echo "::notice::src/ does not exist yet; only the README example was checked."
-            exit 0
-          fi
           find src -type f \( -name '*.agda' -o -name '*.lagda.md' \) | sort > "$RUNNER_TEMP/files"
           test -s "$RUNNER_TEMP/files"
           while IFS= read -r file; do

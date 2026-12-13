@@ -8,22 +8,6 @@ EPGGG is an Agda project about large numbers. Why should we expect a given compu
 
 **The extended Buchholz ordinal (EBO)** is $\psi_0(\Lambda)$, where $\Lambda$ is the least fixed point of $\alpha\mapsto\Omega_\alpha$. We have constructed a closed Brouwer tree `ψ₀ Λ`. Agda checks that the computation `FGH (ψ₀ Λ) 99` terminates and that the tree has the same ordinal value as EBO in the extended Buchholz notation. Both results hold without additional axioms.
 
-The [article in Chinese](pub/EBO/ebo-zhihu.md) explains the extended predicative approach, develops the construction without comparing subscripts, and states both bounds on the ordinal value.
-
-## Reading the code
-
-[Tree.lagda.md](src/EBO/Tree.lagda.md) contains the entire definition of the number. The trees, collapse and fast-growing hierarchy are independent of ordinal notation. The [fundamental sequence of the closed term](src/EBO/Tree/FundamentalSequence.agda) gives its first computation step.
-
-To check the ordinal value, read the [notation system](src/EBO/Notation.lagda.md) and the [theorem statement](src/EBO/Statement.lagda.md). Each field of the [proof](src/EBO/Proof.agda) answers one question.
-
-| Question | Proof |
-|---|---|
-| Does every collapsed tower term unfold into a well-founded tree? | [Well-foundedness](src/EBO/WellFoundedness.agda) |
-| Does the closed tree reach every finite stage of the collapsed tower? | [Lower bound](src/EBO/LowerBound.agda) |
-| Does some finite stage strictly bound each given branch of the closed tree? | [Upper bound](src/EBO/UpperBound.agda) |
-
-The bounds share the [notation calculus](src/EBO/Notation/), [operations on trees](src/EBO/Tree/) and [comparison of unfoldings](src/EBO/Comparison.agda). The lower bound tracks which terms a tree supports. The upper bound assigns ranks that decrease along branches.
-
 ## What is extended predicative googology?
 
 Googology studies the definition and comparison of large numbers. Here we first construct an ordinal, then use the fast-growing hierarchy on trees to define a natural number. The ordinal measures the level reached by the construction. The actual number also depends on the fundamental sequences chosen at limits.
@@ -38,29 +22,11 @@ Predicativity requires building objects from below, without appealing to a total
 
 Let $S$ be the fragment of type theory used in the construction and comparison. An extended predicative reduction of $T$ to $S$ requires $S$ to prove the consistency of $T$ and every $\Pi^0_2$ theorem of $T$. The principles of $T$ may themselves be impredicative.
 
-For EBO we have completed the construction and the comparison with a specified notation. The third step remains a long-term goal. For the proof-theoretic background on $\Pi^1_1$ transfinite recursion, see [Rathjen (2010, §§12 and 16)](https://eprints.whiterose.ac.uk/id/eprint/76751/).
+## Current status
 
-## From a tree to a number
+For EBO the first two steps are complete. [Tree.lagda.md](src/EBO/Tree.lagda.md) defines the closed tree `ψ₀ Λ` and the number `FGH (ψ₀ Λ) 99` without using any ordinal notation. [Statement.lagda.md](src/EBO/Statement.lagda.md) states that the tree has the same ordinal value as EBO in the extended Buchholz notation, and [Proof.agda](src/EBO/Proof.agda) proves it. [Barrier.lagda.md](src/EBO/Barrier.lagda.md) shows why the construction does not compare subscripts.
 
-This example uses only zero, successor and countable limits.
-
-```agda
-data Ord : Set where
-  zero : Ord
-  suc  : Ord → Ord
-  lim  : (ℕ → Ord) → Ord
-
-iterate : (ℕ → ℕ) → ℕ → ℕ → ℕ
-iterate g zero    n = n
-iterate g (suc k) n = g (iterate g k n)
-
-f : Ord → ℕ → ℕ
-f zero    n = suc n
-f (suc α) n = iterate (f α) n n
-f (lim α) n = f (α n) n
-```
-
-A successor iterates the preceding function. At a limit the input `n` both selects branch `n` and serves as the argument to its function. Since the trees are well founded by construction, Agda checks termination of `f` directly.
+The third step remains a long-term goal. For the proof-theoretic background on $\Pi^1_1$ transfinite recursion, see [Rathjen (2010, §§12 and 16)](https://eprints.whiterose.ac.uk/id/eprint/76751/).
 
 ## Checking the proof
 
