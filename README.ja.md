@@ -1,12 +1,10 @@
-# EPGGG：拡張可述的巨大数論
+# 拡張可述的巨大数論（EPGGG）
 
 [English](README.md) · [中文](README.zh.md) · **日本語**
 
 [![typecheck](https://github.com/BedrockInstitute/EPGGG/actions/workflows/typecheck.yml/badge.svg)](https://github.com/BedrockInstitute/EPGGG/actions/workflows/typecheck.yml)
 
 EPGGG（Extended Predicative Googology）は Agda を用いて二つの問いに取り組む。巨大数を定める計算はなぜ停止するのか。その定義に使った順序数はどれほど大きいのか。
-
-**拡張 Buchholz 順序数（EBO）** は $\psi_0(\Lambda)$ であり、$\Lambda$ は $\alpha\mapsto\Omega_\alpha$ の最小不動点である。Brouwer 木の閉項 `ψ₀ Λ` を構成し、これを使って定めた巨大数 `FGH (ψ₀ Λ) 99` の計算が停止することと、この木の表す順序数が拡張 Buchholz 表記による EBO に等しいことを Agda で検証した。いずれにも公理を追加していない。
 
 ## 拡張可述的巨大数論とは
 
@@ -24,10 +22,13 @@ EPGGG（Extended Predicative Googology）は Agda を用いて二つの問いに
 
 ## 現状
 
-EBO については最初の二段階を終えた。[Tree.lagda.md](src/EBO/Tree.lagda.md) は順序数表記を使わずに閉項 `ψ₀ Λ` と巨大数 `FGH (ψ₀ Λ) 99` を定義する。[Statement.lagda.md](src/EBO/Statement.lagda.md) はこの木の表す順序数が拡張 Buchholz 表記による EBO に等しいことを述べ、[Proof.agda](src/EBO/Proof.agda) がそれを証明する。[Barrier.lagda.md](src/EBO/Barrier.lagda.md) は、構成で添字を比較しない理由を示す。
+**拡張 Buchholz 順序数（EBO）** $\psi_0(\Lambda)$ について、最初の二段階を終えた。ここで $\Lambda$ は $\alpha\mapsto\Omega_\alpha$ の最小不動点である。どちらの段階にも公理を追加していない。
+
+第一段階として、[Tree.lagda.md](src/EBO/Tree.lagda.md) は順序数表記を使わずに Brouwer 木の閉項 `ψ₀ Λ` を構成し、そこから定めた巨大数 `FGH (ψ₀ Λ) 99` の計算が停止することを Agda が検査する。第二段階として、[Statement.lagda.md](src/EBO/Statement.lagda.md) はこの木の表す順序数が拡張 Buchholz 表記による EBO に等しいことを述べ、[Proof.agda](src/EBO/Proof.agda) がそれを証明する。
+
+構成では添字を比較しない。その理由は [Barrier.lagda.md](src/EBO/Barrier.lagda.md) にある。添字の型が可算な添字をそのすべてより上まで拡張し、しかも共通の上界より下の任意の二つの添字を比較できるならば、LPO が成り立ってしまう。
 
 第三段階は長期目標である。$\Pi^1_1$ 超限再帰の証明論的背景については [Rathjen（2010、第 12 節・第 16 節）](https://eprints.whiterose.ac.uk/id/eprint/76751/) を参照。
-
 ## 証明の検査
 
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2

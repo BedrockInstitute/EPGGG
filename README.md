@@ -1,12 +1,10 @@
-# EPGGG: Extended Predicative Googology
+# Extended Predicative Googology (EPGGG)
 
 **English** · [中文](README.zh.md) · [日本語](README.ja.md)
 
 [![typecheck](https://github.com/BedrockInstitute/EPGGG/actions/workflows/typecheck.yml/badge.svg)](https://github.com/BedrockInstitute/EPGGG/actions/workflows/typecheck.yml)
 
 EPGGG is an Agda project about large numbers. Why should we expect a given computation to terminate? How large is the ordinal used to define it?
-
-**The extended Buchholz ordinal (EBO)** is $\psi_0(\Lambda)$, where $\Lambda$ is the least fixed point of $\alpha\mapsto\Omega_\alpha$. We have constructed a closed Brouwer tree `ψ₀ Λ`. Agda checks that the computation `FGH (ψ₀ Λ) 99` terminates and that the tree has the same ordinal value as EBO in the extended Buchholz notation. Both results hold without additional axioms.
 
 ## What is extended predicative googology?
 
@@ -24,10 +22,13 @@ Let $S$ be the fragment of type theory used in the construction and comparison. 
 
 ## Current status
 
-For EBO the first two steps are complete. [Tree.lagda.md](src/EBO/Tree.lagda.md) defines the closed tree `ψ₀ Λ` and the number `FGH (ψ₀ Λ) 99` without using any ordinal notation. [Statement.lagda.md](src/EBO/Statement.lagda.md) states that the tree has the same ordinal value as EBO in the extended Buchholz notation, and [Proof.agda](src/EBO/Proof.agda) proves it. [Barrier.lagda.md](src/EBO/Barrier.lagda.md) shows why the construction does not compare subscripts.
+We have completed the first two steps for **the extended Buchholz ordinal (EBO)** $\psi_0(\Lambda)$, where $\Lambda$ is the least fixed point of $\alpha\mapsto\Omega_\alpha$. Neither step uses additional axioms.
+
+For the first step, [Tree.lagda.md](src/EBO/Tree.lagda.md) constructs a closed Brouwer tree `ψ₀ Λ` without using any ordinal notation, and Agda checks that the number `FGH (ψ₀ Λ) 99` defined from it terminates. For the second step, [Statement.lagda.md](src/EBO/Statement.lagda.md) states that this tree has the same ordinal value as EBO in the extended Buchholz notation, and [Proof.agda](src/EBO/Proof.agda) proves it.
+
+The construction never compares subscripts. [Barrier.lagda.md](src/EBO/Barrier.lagda.md) gives the reason: if a type of subscripts extends the countable ones beyond all of them and can still compare any two subscripts below a common bound, then LPO holds.
 
 The third step remains a long-term goal. For the proof-theoretic background on $\Pi^1_1$ transfinite recursion, see [Rathjen (2010, §§12 and 16)](https://eprints.whiterose.ac.uk/id/eprint/76751/).
-
 ## Checking the proof
 
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2

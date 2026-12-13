@@ -1,12 +1,10 @@
-# EPGGG：扩展直谓大数数学
+# 扩展直谓大数数学（EPGGG）
 
 [English](README.md) · **中文** · [日本語](README.ja.md)
 
 [![typecheck](https://github.com/BedrockInstitute/EPGGG/actions/workflows/typecheck.yml/badge.svg)](https://github.com/BedrockInstitute/EPGGG/actions/workflows/typecheck.yml)
 
 EPGGG（Extended Predicative Googology）用 Agda 研究两个问题。我们凭什么相信一个大数的计算会停？用来定义它的序数究竟有多大？
-
-**目前的结果是扩展 Buchholz 序数（EBO）** $\psi_0(\Lambda)$，其中 $\Lambda$ 是 $\alpha\mapsto\Omega_\alpha$ 的最小不动点。我们构造了一棵闭的布劳威尔树 `ψ₀ Λ`。Agda 检查了由它定义的大数 `FGH (ψ₀ Λ) 99` 的终止性，也验证了这棵树与扩展 Buchholz 记号给出的 EBO 具有相同的序数值。两者都没有引入公理。
 
 ## 什么是扩展直谓大数数学
 
@@ -24,10 +22,13 @@ EPGGG（Extended Predicative Googology）用 Agda 研究两个问题。我们凭
 
 ## 现状
 
-对 EBO 已完成前两步。[Tree.lagda.md](src/EBO/Tree.lagda.md) 定义了闭项 `ψ₀ Λ` 和大数 `FGH (ψ₀ Λ) 99`，不用任何序数记号。[Statement.lagda.md](src/EBO/Statement.lagda.md) 陈述这棵树与扩展 Buchholz 记号给出的 EBO 序数值相同，[Proof.agda](src/EBO/Proof.agda) 给出证明。[Barrier.lagda.md](src/EBO/Barrier.lagda.md) 说明构造为什么不比较下标。
+对**扩展 Buchholz 序数（EBO）** $\psi_0(\Lambda)$，我们已完成前两步，其中 $\Lambda$ 是 $\alpha\mapsto\Omega_\alpha$ 的最小不动点。两步都没有引入公理。
+
+第一步，[Tree.lagda.md](src/EBO/Tree.lagda.md) 不借助任何序数记号构造了一棵闭的布劳威尔树 `ψ₀ Λ`，Agda 检查了由它定义的大数 `FGH (ψ₀ Λ) 99` 的终止性。第二步，[Statement.lagda.md](src/EBO/Statement.lagda.md) 陈述这棵树与扩展 Buchholz 记号给出的 EBO 序数值相同，[Proof.agda](src/EBO/Proof.agda) 给出证明。
+
+构造中从不比较下标。[Barrier.lagda.md](src/EBO/Barrier.lagda.md) 给出了原因：若下标类型把可数下标扩张到它们全体之上，又能比较共同上界之下的任意两个下标，就会推出 LPO。
 
 第三步仍是长期目标。关于 $\Pi^1_1$ 超限递归的证明论分析，参见 [Rathjen（2010，第 12、16 节）](https://eprints.whiterose.ac.uk/id/eprint/76751/)。
-
 ## 本地检查
 
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2
