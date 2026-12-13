@@ -10,7 +10,7 @@ EPGGG（Extended Predicative Googology）用 Agda 研究两个问题。我们凭
 
 大数数学（googology）研究大数的定义与比较。本项目先构造序数，再用树上的快速增长层级定义自然数。序数值衡量构造达到的层级。实际算出的自然数还取决于极限处的基本列。
 
-直谓性要求自下而上地构造对象，定义不能诉诸包含该对象的总体。Feferman 与 Schütte 对直谓性的分析以 $\Gamma_0$ 为界。我们采用 Martin-Löf 意义下的**扩展直谓性**，接受良基树、宇宙和归纳-递归定义等构造，因而可以超出 $\Gamma_0$。关于这种立场及其在 Mahlo 宇宙中的应用，见 [Dybjer 与 Setzer（2024）](https://doi.org/10.1093/logcom/exad022)。
+直谓性要求自下而上地构造对象，定义不能诉诸包含该对象的总体。Feferman 与 Schütte 对直谓性的分析以 $`\Gamma_0`$ 为界。我们采用 Martin-Löf 意义下的**扩展直谓性**，接受良基树、宇宙和归纳-递归定义等构造，因而可以超出 $`\Gamma_0`$。关于这种立场及其在 Mahlo 宇宙中的应用，见 [Dybjer 与 Setzer（2024）](https://doi.org/10.1093/logcom/exad022)。
 
 ## 纲领
 
@@ -18,17 +18,17 @@ EPGGG（Extended Predicative Googology）用 Agda 研究两个问题。我们凭
 2. 在同一框架内证明闭项的序数值与指定记号或某个理论的证明论序数精确对应。
 3. 对更强的理论重复前两步，直至尚无已知扩展直谓归约的理论，给出这样的归约。
 
-设 $S$ 是构造闭项和证明对应所用的类型论片段。理论 $T$ 到 $S$ 的扩展直谓归约要求 $S$ 证明 $T$ 的一致性，且 $T$ 的 $\Pi^0_2$ 定理都在 $S$ 中成立。$T$ 本身可以含有非直谓原理。
+设 $`S`$ 是构造闭项和证明对应所用的类型论片段。理论 $`T`$ 到 $`S`$ 的扩展直谓归约要求 $`S`$ 证明 $`T`$ 的一致性，且 $`T`$ 的 $`\Pi^0_2`$ 定理都在 $`S`$ 中成立。$`T`$ 本身可以含有非直谓原理。
 
 ## 现状
 
-对**扩展 Buchholz 序数（EBO）** $\psi_0(\Lambda)$，我们已完成前两步，其中 $\Lambda$ 是 $\alpha\mapsto\Omega_\alpha$ 的最小不动点。两步都没有引入公理。
+对**扩展 Buchholz 序数（EBO）** $`\psi_0(\Lambda)`$，我们已完成前两步，其中 $`\Lambda`$ 是 $`\alpha\mapsto\Omega_\alpha`$ 的最小不动点。两步都没有引入公理。
 
 第一步，[Tree.lagda.md](src/EBO/Tree.lagda.md) 不借助任何序数记号构造了一棵闭的布劳威尔树 `ψ₀ Λ`，Agda 检查了由它定义的大数 `FGH (ψ₀ Λ) 99` 的终止性。第二步，[Statement.lagda.md](src/EBO/Statement.lagda.md) 陈述这棵树与扩展 Buchholz 记号给出的 EBO 序数值相同，[Proof.agda](src/EBO/Proof.agda) 给出证明。
 
 构造中从不比较下标。[Barrier.lagda.md](src/EBO/Barrier.lagda.md) 给出了原因：若下标类型把可数下标扩张到它们全体之上，又能比较共同上界之下的任意两个下标，就会推出 LPO。
 
-第三步仍是长期目标。关于 $\Pi^1_1$ 超限递归的证明论分析，参见 [Rathjen（2010，第 12、16 节）](https://eprints.whiterose.ac.uk/id/eprint/76751/)。
+第三步仍是长期目标。关于 $`\Pi^1_1`$ 超限递归的证明论分析，参见 [Rathjen（2010，第 12、16 节）](https://eprints.whiterose.ac.uk/id/eprint/76751/)。
 ## 本地检查
 
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2
