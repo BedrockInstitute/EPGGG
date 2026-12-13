@@ -1,0 +1,8 @@
+# Agda
+_build/
+*.agdai
+
+# Ignore local dotfiles and directories (including .claude/ and .DS_Store) at any depth.
+.*
+!/.gitignore
+!/.github/
