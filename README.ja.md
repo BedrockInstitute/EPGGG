@@ -36,6 +36,8 @@ EPGGG（Extended Predicative Googology）は Agda を用いて二つの問いに
 
 ## 証明の検査
 
+順序数の値に関する定理を確認するには、[Tree](src/EBO/Tree.lagda.md) の閉項、[Notation](src/EBO/Notation.lagda.md) の比較対象となる表記、[Statement](src/EBO/Statement.lagda.md) の解釈、順序関係、定理の主張を読む。最初のコマンドは有限木と自然数の同型を含む主定理の証明を検査する。二つ目は障壁定理を独立に検査する。
+
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2
 - [Agda 標準ライブラリ](https://github.com/agda/agda-stdlib/releases/tag/v2.4) 2.4
 
@@ -43,6 +45,7 @@ EPGGG（Extended Predicative Googology）は Agda を用いて二つの問いに
 
 ```sh
 agda src/EBO/Proof.agda +RTS -M6G -RTS
+agda src/EBO/Barrier.lagda.md +RTS -M6G -RTS
 ```
 
 ## 引用

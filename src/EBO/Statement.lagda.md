@@ -4,6 +4,10 @@ The [closed tree](Tree.lagda.md) is already available for computation.
 The [notation](Notation.lagda.md) presents a sequence of finite terms $r_n=\psi_0(\Lambda[n])$.
 We compare them by interpreting both in the same type of Brouwer trees.
 
+To audit the ordinal claim, read these two definitions and the interpretation and order below.
+The type `Bounds` fixes both sides of the comparison before any proof is imported.
+The [proof](Proof.agda) must supply a witness and establish both inequalities for every witness.
+
 ```agda
 {-# OPTIONS --safe --without-K #-}
 module EBO.Statement where

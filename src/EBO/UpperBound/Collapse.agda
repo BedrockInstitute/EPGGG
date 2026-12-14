@@ -3,6 +3,7 @@
 -- on time accounts for both prefix composition and conversion of indices.
 module EBO.UpperBound.Collapse where
 
+open import EBO.Tree using (overStrictExtensions)
 open import EBO.UpperBound.Retention public
 open import EBO.Tree.Starts using
   (StartFamily; update; update-at; Coherent; component-coherent; fold-Ω; feedback-index)
@@ -146,8 +147,7 @@ module LastTree {w m R F J b a X f} (src : b ⊑ m) (dst : a ⊑ m)
 
       address = feedback-index L B p g
       branch : ∀ n → Bounded L u b X (g (address n))
-      branch nothing = subst (λ z → Bounded L u b X (g z)) (coe≤-zero L (just p))
-        (ask _ (pull path (zero-rank (at< L p) (level-visible level))))
+      branch nothing = ask _ (pull path (zero-rank (at< L p) (level-visible level)))
       branch (sup 𝟏 h) =
         let n = h tt
             _ , e , t = branch n

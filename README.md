@@ -36,13 +36,16 @@ The third step remains a long-term goal. For the proof-theoretic background on $
 
 ## Checking the proof
 
+To review the ordinal claim, check the closed term in [Tree](src/EBO/Tree.lagda.md), the reference notation in [Notation](src/EBO/Notation.lagda.md), and the interpretations, order and theorem statement in [Statement](src/EBO/Statement.lagda.md). The first command checks the main proof, including the finite-tree isomorphism. The second checks the barrier theorem independently.
+
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2
 - [Agda standard library](https://github.com/agda/agda-stdlib/releases/tag/v2.4) 2.4
 
-With this version of the standard library registered in Agda, run the following command at the project root. The project enables `--safe` and `--without-K`.
+With this version of the standard library registered in Agda, run the following commands at the project root. The project enables `--safe` and `--without-K`.
 
 ```sh
 agda src/EBO/Proof.agda +RTS -M6G -RTS
+agda src/EBO/Barrier.lagda.md +RTS -M6G -RTS
 ```
 
 ## Citation

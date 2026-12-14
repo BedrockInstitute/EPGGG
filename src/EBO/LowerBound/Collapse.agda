@@ -3,6 +3,8 @@
 -- the collapse then preserves support at the corresponding ψ-term.
 module EBO.LowerBound.Collapse where
 
+import EBO.Tree
+open EBO.Tree.BigNumber using (fromStandard)
 open import EBO.LowerBound.Retention public
 open import EBO.Notation.Branching using (γ-eq; γ<)
 open import EBO.Notation.CountableClosure using (trian-fsn; tow)

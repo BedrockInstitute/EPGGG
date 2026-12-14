@@ -3,6 +3,8 @@
 The finite trees of [EBO.Tree](../Tree.lagda.md) have only zero and successor.
 Count their successor nodes to obtain a standard natural number.
 The inverse is the same map that interprets numerals in the closed term.
+The [comparison](../Statement.lagda.md) uses this map to enumerate the branches of a countable limit.
+The [lower bound](../LowerBound.agda) uses `from-to` below to recover any given branch.
 
 At a successor the domain is a singleton. The unique branch determines its family by definitional equality,
 so the two inverse laws require no function extensionality.

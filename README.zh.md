@@ -36,13 +36,16 @@ EPGGG（Extended Predicative Googology）用 Agda 研究两个问题。我们凭
 
 ## 本地检查
 
+核对序数值定理时，需审读 [Tree](src/EBO/Tree.lagda.md) 中的闭项、[Notation](src/EBO/Notation.lagda.md) 中的参照记号，以及 [Statement](src/EBO/Statement.lagda.md) 中的解释、比较关系和定理陈述。第一条命令检查主证明，涵盖有限树与自然数的同构。第二条命令单独检查壁垒定理。
+
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2
 - [Agda 标准库](https://github.com/agda/agda-stdlib/releases/tag/v2.4) 2.4
 
-在 Agda 中注册上述版本的标准库后，从项目根目录运行以下命令即可检查整个证明。项目选项包括 `--safe` 和 `--without-K`。
+在 Agda 中注册上述版本的标准库后，从项目根目录运行以下命令。项目选项包括 `--safe` 和 `--without-K`。
 
 ```sh
 agda src/EBO/Proof.agda +RTS -M6G -RTS
+agda src/EBO/Barrier.lagda.md +RTS -M6G -RTS
 ```
 
 ## 引用

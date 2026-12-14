@@ -6,7 +6,6 @@ module EBO.LowerBound.Support where
 open import EBO.LowerBound.Intervals public
 open import EBO.LowerBound.Subtrees public using (_⋖_; next; nth; root; left; lift; join; shift; origin)
 open import EBO.Tree.Occurrences public
-open import Data.Container.Core using (Shape)
 open import Data.Nat.Base public using () renaming (zero to zn; suc to sn)
 open import Data.Empty using (⊥)
 open import Data.Unit.Base using (tt)
@@ -87,5 +86,3 @@ inject m p = proj₂ (open-slot m (just p))
 
 Covers : ∀ m → Ord⁺ m → Set
 Covers m β = ∀ {k} → NF k → Level m k → Supports m (Ωt k) (just β)
-Floor : ∀ m → Starts m → Set
-Floor m B = ∀ p → Covers (at< m p) (start-at m B p)

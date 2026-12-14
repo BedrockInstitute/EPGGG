@@ -3,6 +3,7 @@
 -- the other summand, and also the first index used in the interval case.
 module EBO.LowerBound.Retention where
 
+open import EBO.Tree using (overStrictExtensions; overExtensions; limAlong)
 open import EBO.LowerBound.Feedback public
 open import EBO.Notation.Cofinality using (cof-ω; indexed-cofinal)
 import Data.Maybe.Base as M

@@ -3,9 +3,10 @@
 -- stays below Y because each new indexed limit is bounded by C.
 module EBO.UpperBound.Retention where
 
+open import EBO.Tree using (overStrictExtensions; overExtensions)
 open import EBO.UpperBound.Operations public
 import Data.Maybe.Base as M
-open import EBO.Tree.Starts using (fold-Ω)
+open import EBO.Tree.Starts using (fold-Ω; Ω-starts; ψ-at≤)
 
 module Traverse (L : Ord∞) (p : Occurrence< L) (J : Ord∞) (G : Fibre< L p → Ord⁺ J)
    {w a m t f} (e : Extension w a m t f)

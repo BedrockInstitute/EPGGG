@@ -3,10 +3,8 @@
 -- relation used by the lower bound. Every admitted step is a weakening step.
 module EBO.LowerBound.Subtrees where
 
-open import EBO.Tree.Paths
-open import EBO.Tree using (higher; lifted; +-mono; zero↝; ↝sequence; zeroBranch↝; lift-step; ↝-trans)
-open import Data.Maybe.Base using (nothing; just)
-open import Data.Container.Core using (Shape; Position)
+open import EBO.Tree.Constructors
+open import EBO.Tree using (_↝_; higher; lifted; +-mono; zero↝; ↝sequence; zeroBranch↝; lift-step; ↝-trans)
 open import Data.Unit.Base using (tt)
 open import Relation.Binary.PropositionalEquality.Core using (_≡_)
 
@@ -17,8 +15,8 @@ data _⋖_ {m : Ord∞} : Ord m → Ord m → Set where
   nth  : ∀ {f : ℕ → Ord m} .{e : ∀ c d → S c ≡ d → f c ↝ f d} n →
            f n ⋖ just (sup⁺ ω f e)
   root : ∀ {i g} → g nothing ⋖ just (sup⁺ (higher i) g (λ _ _ ()))
-  left : ∀ {x c y} → x ⋖ just (x +⁺ (↑[ c ] y))
-  lift : ∀ {x c y′ y} → TailStep m c y′ y → just (x +⁺ (↑[ c ] y′)) ⋖ just (x +⁺ (↑[ c ] y))
+  left : ∀ {x c y} → x ⋖ just (x +↑[ c ] y)
+  lift : ∀ {x c y′ y} → TailStep m c y′ y → just (x +↑[ c ] y′) ⋖ just (x +↑[ c ] y)
   join : ∀ {x y z} → x ⋖ y → y ⋖ z → x ⋖ z
 TailStep (sup s h) c y′ y = _⋖_ {h c} (just y′) (just y)
 

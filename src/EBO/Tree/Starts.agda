@@ -3,10 +3,33 @@
 -- reading a prefix updates both in the same way at every remaining occurrence.
 module EBO.Tree.Starts where
 
+import EBO.Tree as Core
 open import EBO.Tree.Occurrences
 open import Data.Product.Base using (_,_)
-open import Data.Sum.Base using (inj₂)
-open import Relation.Binary.PropositionalEquality using (_≡_; trans; cong)
+open import Data.Sum.Base using (inj₁; inj₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong)
+
+Starts = λ i → (p : Occurrence< i) → Positive i (just p)
+Ω-starts = Core.Ω-initial
+
+start-at : ∀ j → Starts j → (p : Occurrence< j) → Ord⁺ (at< j p)
+start-at j B p = read≤ j (just p) (B p)
+
+ψ[_∣_] : ∀ j p i → Ord i → Starts i → Positive j p → Positive j p
+ψ[ j ∣ p ] i x F β = Core.collapseAt j p i x (β , F)
+
+ψ[_] : (j i : Ord∞) → Ord i → Starts i → Ord⁺ j → Ord⁺ j
+ψ[ j ] = ψ[ j ∣ nothing ]
+
+read-ψ : ∀ j p i x F β → read≤ j p (ψ[ j ∣ p ] i x F β) ≡ ψ[ at≤ j p ] i x F (read≤ j p β)
+read-ψ j nothing i x F β = refl
+read-ψ (sup s h) (just (inj₂ c , p)) i x F β = read-ψ (h c) p i x F β
+read-ψ (sup (higher∞ k) h) (just (inj₁ _ , p)) i x F β = read-ψ k p i x F β
+
+ψ-at≤ : ∀ j p i x F β → ψ[ j ∣ p ] i x F (carry≤ j p β) ≡ carry≤ j p (ψ[ at≤ j p ] i x F β)
+ψ-at≤ j nothing i x F β = refl
+ψ-at≤ (sup s h) (just (inj₂ c , p)) i x F β = ψ-at≤ (h c) p i x F β
+ψ-at≤ (sup (higher∞ k) h) (just (inj₁ _ , p)) i x F β = ψ-at≤ k p i x F β
 
 Φ : ∀ m → Starts m → ∀ a → Ord⁺ a → Ord m → Ord a
 Φ m B a β t = just (ψ[ a ] m t B β)
@@ -22,7 +45,6 @@ component-starts : ∀ {s} (h : ⟦ s ⟧ → Ord∞) (B : Starts (sup∞ s h)) 
 component-starts {s} h B x c q = ψ[ sup∞ s h ∣ just p ] (sup∞ s h) x B (B p)
   where p = inj₂ c , just q
 
-StartFamily : Set
 StartFamily = ∀ L → Ord⁺ L
 
 update : ∀ L → Starts L → StartFamily → Ord L → StartFamily

@@ -3,6 +3,9 @@
 -- stage of the collapsed notation tower strictly bounds that branch.
 module EBO.UpperBound where
 
+open import EBO.Tree using (tower; ψ₀; Λ)
+open EBO.Tree.BigNumber using (fromStandard)
+open import EBO.Tree.Starts using (Ω-starts)
 import Data.Nat.Base as Nat
 open import EBO.UpperBound.Collapse
 open import EBO.UpperBound.Marking using (Mark; mz; ms; ml; below; ctbl-raw; Ranked; UnderTower)

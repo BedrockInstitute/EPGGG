@@ -3,18 +3,25 @@
 -- of the preceding branch collapsed at the indexing subscript.
 module EBO.LowerBound.Feedback where
 
+open import EBO.Tree using (overStrictExtensions)
 open import EBO.LowerBound.Operations public
-open import EBO.Tree.Starts public using (Φ; fold-Ω; feedback-index; component-starts)
+open import EBO.Tree.Starts as Local public
+  using (Starts; Ω-starts; start-at; ψ[_∣_]; ψ[_]; ψ-at≤; Φ; fold-Ω; component-starts)
 open import Data.Container.Morphism using () renaming (id to id⇒)
+
+Floor : ∀ m → Starts m → Set
+Floor m B = ∀ p → Covers (at< m p) (start-at m B p)
+floor-Ω-starts : ∀ j → Floor j (Ω-starts j)
+floor-Ω-starts j p = subst (Covers (at< j p)) (sym (read-carry j (just p) (Ω (at< j p)))) (omega (at< j p))
 
 along : ∀ m t B b p β {u} → Supports (at< b p) u (Φ m B (at< b p) (read≤ b (just p) β) t) →
         Supports (at< b p) u (just (read≤ b (just p) (ψ[ b ∣ just p ] m t B β)))
 along m t B b p β {u} =
-  subst (λ w → Supports (at< b p) u (just w)) (sym (read-ψ b (just p) m t B β))
+  subst (λ w → Supports (at< b p) u (just w)) (sym (Local.read-ψ b (just p) m t B β))
 
 module Orbit (m : Ord∞) (B : Starts m) (p : Occurrence< m) (g : Fibre< m p → Ord m) where
   D = at< m p
-  addr = feedback-index m B p g
+  addr = Local.feedback-index m B p g
   deliver : ∀ n {y} → Supports D y (Φ m B D (start-at m B p) (g (addr n))) → SupportsAt m p y (addr (S n))
   deliver n {y} d = at-position m (just p)
     (sym (carry-read m (just p) (ψ[ m ∣ just p ] m (g (addr n)) B (B p))))

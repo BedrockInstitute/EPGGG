@@ -8,7 +8,8 @@ open import EBO.Notation.Tower using (nf-ΩT; nf-row)
 open import EBO.Notation using (CollapsedTowerHC)
 open import EBO.Comparison
 open import EBO.Tree.Naturals using (toStandard; from-to)
-open import EBO.Tree using (towerStep)
+open import EBO.Tree using (towerStep; tower; ψ₀; Λ)
+open EBO.Tree.BigNumber using (fromStandard)
 
 next-level : ∀ m {k} → NF k → Level m k → Level (towerStep m) (Ωt k)
 next-level m n l = in-component (at-omega n l λ c p → read-support m p m {[]} level-zero)

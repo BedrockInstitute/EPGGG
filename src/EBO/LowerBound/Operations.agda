@@ -1,8 +1,8 @@
 {-# OPTIONS --safe --without-K --lossy-unification #-}
 -- Addition, the action on subscripts and the trees Ω preserve support.
 module EBO.LowerBound.Operations where
-open import Data.Unit.Base using (tt)
 
+open import Data.Unit.Base using (tt)
 open import EBO.LowerBound.Support public
 open import EBO.Notation.BranchLaws public
 open import EBO.Notation.Branching public using (vΩ; fΩ-eq)
@@ -56,8 +56,7 @@ series m f n@(just (sup⁺ 𝟏 h _)) p =
 move-level : ∀ m {x y : Ord m} → x ⋖ y → ∀ a {i} → Level (a +[ m ] x) i → Level (a +[ m ] y) i
 move-level m next a l = in-component l
 move-level m (nth n) a l = in-component (n , l)
-move-level m (root {i = p} {g}) a {i} l =
-  in-component (at-zero (subst (λ z → Level (a +[ m ] g z) i) (sym (coe≤-zero m (just p))) l))
+move-level m root a l = in-component (at-zero l)
 move-level m@(sup s h) (left {x} {c} {y}) a l = move-level (h c) (origin y) (a +[ m ] x) l
 move-level m@(sup s h) (lift {x} {c} d) a l = move-level (h c) d (a +[ m ] x) l
 move-level m (join d e) a l = move-level m e a (move-level m d a l)
@@ -109,6 +108,3 @@ omega (sup (higher∞ j) h) n (in-component (at-interval v nd ld f g)) =
   interval (gap-Ω v) nd ld (λ c → append empty (omega (h _) (normal v n) (f _))) λ θ t u w c q →
     append empty (omega (h _) n (g θ t u (λ i → w (into-head (nf-Ω (normal v n)) i)) _
       (coe≤-root j (Supports j _) q)))
-
-floor-Ω-starts : ∀ j → Floor j (Ω-starts j)
-floor-Ω-starts j p = subst (Covers (at< j p)) (sym (read-carry j (just p) (Ω (at< j p)))) (omega (at< j p))
