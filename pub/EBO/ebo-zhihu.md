@@ -105,7 +105,7 @@ $$
 
 ## 3　基本列的指标集
 
-只用零和后继生成的有限树构成[自然数](https://github.com/BedrockInstitute/EPGGG/blob/main/src/EBO/Tree/Naturals.lagda.md) $\mathbb{N}$，即 $X\mapsto 1+X$ 的初始代数。加入以自然数为指标的极限，便得到通常的布劳威尔树 $\mathcal{B}$，即下列函子的初始代数
+**自然数也是树。** 只允许零和后继，便得到最初的一层，即由有限树构成的[自然数](https://github.com/BedrockInstitute/EPGGG/blob/main/src/EBO/Tree/Naturals.lagda.md) $\mathbb{N}$，即 $X\mapsto 1+X$ 的初始代数。再允许以这些有限树为指标取极限，便得到通常的布劳威尔树 $\mathcal{B}$，即下列函子的初始代数
 
 $$
 F(X)=1+X+X^{\mathbb{N}}.
@@ -139,76 +139,36 @@ $$
 
 ## 4　下标塔与不动点
 
-要表示 $\Omega_\Omega$，须先构造一个表示 $\Omega$ 的下标 $i$，再在第 $i$ 层选出一棵树 $\Omega(i)$。
+从零反复取后继，再取极限，便得到 $\omega$。要在树上模拟第 2 节的下标塔，可以用什么运算代替后继？
 
-### 平移的复合与拼接
-
-在同一层，计算 $x+y$ 只须把 $y$ 中本层的零叶换成 $x$。若两棵树来自不同的层，又怎样把它们接起来？
-
-把 $x\in\mathcal{T}_i$ 中的零解释为下标 $a$，后继和极限照原样在下标上进行，便得到**下标平移**
+后继 $i+1$ 只有一枝 $i$。现在让第 $i$ 层的每棵树 $z$ 都给出一枝。把 $z$ 中本层的零解释为 $i$，后继与极限解释为下标上的相应运算，所得下标记为 $i+_i z$。这种**下标平移**在 $z=0$ 时仍给出 $i$。于是令
 
 $$
-\rho_x:\mathcal{T}_\infty\longrightarrow\mathcal{T}_\infty,
-\qquad \rho_x(a)=a+_i x.
-$$
-
-来自不同层的树都作用在同一个 $\mathcal{T}_\infty$ 上，因而它们的平移可以直接复合。我们希望用一棵树表示这个复合。
-
-设 $i_c$ 是 $i$ 的直接子树，$y\in\mathcal{T}_{i_c}$ 非零。在第 $i$ 层引入**拼接** $x+\iota_c(y)$，以 $x$ 为唯一的直接子树，以 $(c,y)$ 为标记。它对下标的作用由下式给出
-
-$$
-\rho_{x+\iota_c(y)}=\rho_y\circ\rho_x.
-$$
-
-取 $x=0$ 就得到**提升** $\iota_c(y)$。由于 $\rho_0$ 是恒等映射，提升保持 $y$ 对下标的作用。
-
-### 用一层树生成下一个下标
-
-后继 $i+1$ 只有一棵直接子树 $i$。现在让 $z$ 遍历 $\mathcal{T}_i$，以 $\rho_z(i)$ 为基本列的第 $z$ 项。第零项恰为 $\rho_0(i)=i$。由此得到塔的递推算子 $T$。从零迭代后继再取极限得到 $\omega$。将后继换成 $T$，便得到下标塔及其形式极限
-
-$$
-T(i)=\sup_{z\in\mathcal{T}_i}\rho_z(i),\qquad
+T(i)=\sup_{z\in\mathcal{T}_i}(i+_i z),\qquad
 \tau_n=T^n(0),\qquad
 \widehat{\Lambda}=\sup_{n<\omega}\tau_n.
 $$
 
-按第 3 节所说的步进关系，$\widehat{\Lambda}$ 的全部严格前驱恰好构成含零且对 $T$ 封闭的最小类。
+这一选择的算术动机是，若第 $\alpha$ 层的树在 $\Omega_{\alpha+1}$ 中共尾，左加 $\alpha$ 后仍然共尾。从零迭代 $\alpha\mapsto\Omega_{\alpha+1}$ 所得的序列与第 2 节的塔交错上升，极限同为 $\Lambda$。第 7 节的定理不依赖这一共尾性假设。
 
-再从序数算术看，若第 $\alpha$ 层的树在 $\Omega_{\alpha+1}$ 中共尾，左加 $\alpha$ 后仍然共尾。于是考虑 $t_0=0$、$t_{n+1}=\Omega_{t_n+1}$。当 $n\ge1$ 时，$a_n\le t_n<a_{n+1}$，两座序数塔的极限同为 $\Lambda$。这解释了 $T$ 的选取。第 7 节的定理不依赖这一共尾性假设。
-
-### 在每一层选出一棵树
-
-用 $\Omega_\alpha$ 表示序数，$\Omega(i)$ 表示第 $i$ 层选出的树。比较头两层的极限
+下标 $i$ 指定一层树。我们还须在这一层选出一棵树 $\Omega(i)$。令 $\Omega(0)=1$。后继层的构造仿照 $\omega$ 的定义
 
 $$
 \omega=\lim_{n<\omega}(n+1),\qquad
-\Omega(1)=\lim_{z\in\mathcal{T}_0}\iota(z+1).
+\Omega(i+1)=\lim_{z\in\mathcal{T}_i}\iota(z+1),
 $$
 
-两式都遍历前一层的树，把每棵树的后继放到新的一层。一般地，令 $\Omega(0)=1$，$\Omega(i+1)=\lim_{z\in\mathcal{T}_i}\iota(z+1)$。
+其中 $\iota$ 将前一层的非零树提升到本层。若 $i$ 是极限，就将各项对应的树提升到本层，高阶极限沿用原指标集取极限，可数极限取可数和。
 
-在极限下标处，先把基本列各项对应的树提升到本层。高阶极限沿用原指标集取极限，可数极限则取可数和。对塔的第一步和整个塔分别应用这一原则，得到
+受不动点等式 $\Omega_\Lambda=\Lambda$ 的启发，我们选取下列树作为塌缩的自变量
 
 $$
-\begin{aligned}
-\Omega(\tau_1)&=\lim_{z\in\mathcal{T}_0}\iota_z\bigl(\Omega(0+_0 z)\bigr),\\
-\Omega(\widehat{\Lambda})&=\sum_{n<\omega}\iota_n\bigl(\Omega(\tau_n)\bigr).
-\end{aligned}
+\Omega(\widehat{\Lambda})=\sum_{n<\omega}\iota_n\bigl(\Omega(\tau_n)\bigr).
 $$
-
-第一式给出本文表示 $\Omega_\Omega$ 的树。由不动点等式 $\Omega_\Lambda=\Lambda$，我们选取第二式作为塌缩的自变量。
 
 ## 5　同一折叠的三种解释
 
-回顾第 3 节中通常的布劳威尔树。给出一个 $F$-代数
-
-$$
-1+A+A^{\mathbb{N}}\longrightarrow A,
-$$
-
-就是在 $A$ 中指定零、后继和可数极限的解释。由初始性，从 $\mathcal{B}$ 到 $A$ 有唯一的代数同态，称为**折叠**。
-
-本文用同一个折叠定义下标平移、塌缩和快速增长层级。先比较三者对基本构造的解释。
+给树的每种构造指定一种解释，就能沿树递归求值。这称为**折叠**。下标平移把树折叠成下标，塌缩把树折叠到指定的一层。**快速增长层级本身也是一种折叠**，它把可数树折叠成有限树上的函数。
 
 | 树的构造 | 下标平移 | 塌缩 | 快速增长层级 |
 |:---|:---|:---|:---|
@@ -216,48 +176,22 @@ $$
 | 后继 | 后继 | 右乘 $\omega$ | 迭代 $n\mapsto f^n(n)$ |
 | 可数极限 | 取极限 | 取可数和 | 对角取值 $n\mapsto f_n(n)$ |
 
-快速增长层级把可数树解释为自然数上的函数。塌缩则把树送到指定的一层，其算术原型是 $x\mapsto\beta\cdot\omega^x$，其中 $\beta>0$。右乘 $\omega$ 即取常值序列的可数和。对于拼接，相应的算术恒等式是
-
-$$
-\beta\cdot\omega^{x+y}=(\beta\cdot\omega^x)\cdot\omega^y.
-$$
-
-与平移一样，先折叠前缀，再以所得结果为初值继续折叠。
-
-最终要把 $\Omega(\widehat{\Lambda})$ 塌缩成可数树。若遇到基本列 $g:\mathcal{T}_k\to\mathcal{T}_i$，要选取其中一项，就须先给出第 $k$ 层的一棵树。因此我们同时定义**到每一层的塌缩**，各层初值随前缀同时更新。取 $\Omega(j)$ 为第 $j$ 层的标准初值，相应的塌缩记为 $\Phi_j$。特别地，$\Omega(0)=1$，故 $\Phi_0$ 在可数树上给出 $x\mapsto\omega^x$ 的树表示。
+我们的目标是把 $\Omega(\widehat{\Lambda})$ 塌缩到第零层。但在高阶极限 $\lim_p g$ 处，要从基本列 $g:\mathcal{T}_k\to\mathcal{T}_i$ 中选取一项，就需要第 $k$ 层的树。因此要同时定义**到每一层的塌缩**。记以 $\Omega(j)$ 为初值、塌缩到第 $j$ 层的运算为 $\Phi_j$。
 
 ## 6　用折叠本身选枝
 
-设 $x=\lim_p g$，其中 $p:i\to k$，$g:\mathcal{T}_k\to\mathcal{T}_i$。以下只看从标准初值出发的情形。
+第 2 节留下的问题是，怎样给基本列 $g$ 重新索引？关键在于，**把任意一棵树塌缩到第 $k$ 层，就得到了 $g$ 的一个指标。**
 
-### 以自然数为指标
-
-将 $g(z)$ 塌缩到第 $k$ 层，所得的树恰好又能充当下一项的指标。从零开始迭代，便得到第 2 节所需的映射 $u:\mathbb{N}\to\mathcal{T}_k$，其中 $u(n)=z_n$
+**以自然数为指标。** 从零开始，把每次选出的树塌缩到第 $k$ 层，便得到下一项的指标。将选出的各项塌缩到第零层并取可数和，便得到该极限在第零层的塌缩
 
 $$
-z_0=0,\qquad z_{n+1}=\Phi_k(g(z_n)).
+\begin{gathered}
+z_0=0,\qquad z_{n+1}=\Phi_k(g(z_n)),\\
+\Phi_0(\lim_p g)=\sum_{n<\omega}\Phi_0(g(z_n)).
+\end{gathered}
 $$
 
-第零层只允许取可数极限。将选出的各项塌缩到这一层，以部分和为基本列，便得到可数和
-
-$$
-\Phi_0(x)=\sum_{n<\omega}\Phi_0(g(z_n)).
-$$
-
-**例。** 取第 4 节的 $x=\Omega(1)$，则 $k=0$，$g(z)=\iota(z+1)$。于是 $z_{n+1}=\Phi_0(z_n+1)$。记 $z_n$ 的序数值为 $\xi_n$，便有
-
-$$
-\xi_0=0,\qquad \xi_{n+1}=\omega^{\xi_n+1},\qquad
-\sup_{n<\omega}\xi_n=\varepsilon_0.
-$$
-
-这些严格递增的 $\omega$ 幂之和也等于其上确界，故 $\Phi_0(\Omega(1))$ 的序数值恰为 $\varepsilon_0$。
-
-### 以整层树为指标
-
-若目标下标有非空路径 $q:j\to m$，还可以取 $B=\mathcal{T}_m$。此时需要一个映射 $u:\mathcal{T}_m\to\mathcal{T}_k$。
-
-**塌缩本身就给出了这个映射。** 在第 2 节的复合中取 $u=\Phi_k$、$v=\Phi_j$，便得到
+**以整层树为指标。** 若目标下标有非空路径 $q:j\to m$，则第 $j$ 层还允许以 $\mathcal{T}_m$ 为指标集。此时第 2 节的复合恰为
 
 $$
 \mathcal{T}_m\xrightarrow{\ \Phi_k\ }\mathcal{T}_k
@@ -265,9 +199,9 @@ $$
 \xrightarrow{\ \Phi_j\ }\mathcal{T}_j.
 $$
 
-每条非空路径 $q$ 因而给出一个极限 $\lim_q(\Phi_j\circ g\circ\Phi_k)$。沿目标下标的路径树自下而上合成这些项，最后加上可数部分 $\sum_{n<\omega}\Phi_j(g(z_n))$，便得到 $\Phi_j(x)$。
+每条这样的路径都给出一个极限 $\lim_q(\Phi_j\circ g\circ\Phi_k)$。沿目标下标树自下而上合成这些极限，再加上可数和 $\sum_{n<\omega}\Phi_j(g(z_n))$，便得到 $\Phi_j(\lim_p g)$。
 
-这个复合也说明了递归何以成立。选取原基本列中的一项时，须将第 $m$ 层的树塌缩到第 $k$ 层。与原来的两层相比，$k$ 和 $m$ 分别沿非空路径 $p:i\to k$ 和 $q:j\to m$ 下降，整个过程无须比较下标。
+同一个塌缩运算既用来选取原基本列中的项，又用来把选出的项送到目标层。整个过程无须比较下标。
 
 ## 7　EBO 的树表示与上下界定理
 
@@ -299,7 +233,7 @@ $$
 
 ## 8　大数
 
-依照本系列的惯例，最后将第 5 节的快速增长层级应用于这棵树，得到
+我们从有限树出发，最后又回到有限树。将表示 EBO 的可数树折叠成函数 $\mathbb{N}\to\mathbb{N}$，在 $99$ 处取值，就得到本文的大数
 
 $$
 \mathbf{f}_{\Phi_0(\Omega(\widehat{\Lambda}))}(99).
