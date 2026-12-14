@@ -14,11 +14,11 @@ Predicativity requires building objects from below, without appealing to a total
 
 ## Programme
 
-1. In extended predicative type theory, take Brouwer trees as the basic objects. Use their constructors, recursion and folds to define a closed term representing a large ordinal. Compute a large number using the fast-growing hierarchy on the resulting tree. The construction itself must guarantee termination.
-2. In the same framework, establish the exact ordinal value of the term by comparison with a specified notation or the proof-theoretic ordinal of a theory.
+1. In extended predicative type theory, explicitly construct a Brouwer tree representing a large ordinal using the tree constructors, recursion and folds. Its definition must be a closed term. Compute a large number using the fast-growing hierarchy on the resulting tree. The construction must use no additional axioms and must itself guarantee termination.
+2. In the same framework, establish the exact ordinal value of the tree by comparison with a specified notation or the proof-theoretic ordinal of a theory. The proof must likewise use no additional axioms.
 3. Repeat for stronger theories, ultimately giving extended predicative reductions for theories for which none are known.
 
-The first step concerns how the term is generated. An intermediate representation may carry extra information if, within type theory, it admits a decomposition into Brouwer tree constructors that preserves ordinal value and supports recursion on the branches. Theories and ordinal notations can inspire the construction and serve as benchmarks for its strength. If we obtain a relation by enumerating proofs or reading ordinal notations, simply unfolding that relation into a tree does not meet this requirement. Agda checks types and termination. Assessing the method also requires examining the definition itself.
+The first step concerns how the tree is constructed. An intermediate representation may carry extra information if, within type theory, it admits a decomposition into Brouwer tree constructors that preserves ordinal value and supports recursion on the branches. Theories and ordinal notations can inspire the construction and serve as benchmarks for its strength. If we obtain a relation by enumerating proofs or reading ordinal notations, simply unfolding that relation into a tree does not meet this requirement. Agda checks types and termination. Assessing the method also requires examining the definition itself.
 
 Let $`S`$ be the fragment of type theory used in the construction and comparison. An extended predicative reduction of $`T`$ to $`S`$ requires $`S`$ to prove the consistency of $`T`$ and every $`\Pi^0_2`$ theorem of $`T`$. The principles of $`T`$ may themselves be impredicative.
 
@@ -26,7 +26,7 @@ Let $`S`$ be the fragment of type theory used in the construction and comparison
 
 We have completed the first two steps for **the extended Buchholz ordinal (EBO)** $`\psi_0(\Lambda)`$, where $`\Lambda`$ is the least fixed point of $`\alpha\mapsto\Omega_\alpha`$. Neither step uses additional axioms.
 
-For the first step, [Tree.lagda.md](src/EBO/Tree.lagda.md) constructs a closed Brouwer tree `ψ₀ Λ` without using any ordinal notation, and Agda checks termination of the computation `FGH (ψ₀ Λ) 99`. For the second step, [Statement.lagda.md](src/EBO/Statement.lagda.md) states that this tree has the same ordinal value as EBO in the extended Buchholz notation, and [Proof.agda](src/EBO/Proof.agda) proves it.
+For the first step, [Tree.lagda.md](src/EBO/Tree.lagda.md) explicitly constructs the Brouwer tree `ψ₀ Λ` without using any ordinal notation, and Agda checks termination of the computation `FGH (ψ₀ Λ) 99`. For the second step, [Statement.lagda.md](src/EBO/Statement.lagda.md) states that this tree has the same ordinal value as EBO in the extended Buchholz notation, and [Proof.agda](src/EBO/Proof.agda) proves it.
 
 Finite trees, subscripts and the trees at each level share one construction. Finite trees index the branches of countable limits and form the type of `BigNumber.big`. [Finite trees and natural numbers](src/EBO/Tree/Naturals.lagda.md) identifies this type `ℕ` with the standard `Nat.ℕ`, proves that the isomorphism preserves addition and strict order, and verifies the three equations of the fast-growing hierarchy on standard naturals.
 
@@ -36,7 +36,7 @@ The third step remains a long-term goal. For the proof-theoretic background on $
 
 ## Checking the proof
 
-To review the ordinal claim, check the closed term in [Tree](src/EBO/Tree.lagda.md), the reference notation in [Notation](src/EBO/Notation.lagda.md), and the interpretations, order and theorem statement in [Statement](src/EBO/Statement.lagda.md). The first command checks the main proof, including the finite-tree isomorphism. The second checks the barrier theorem independently.
+To review the ordinal claim, check the tree construction in [Tree](src/EBO/Tree.lagda.md), the reference notation in [Notation](src/EBO/Notation.lagda.md), and the interpretations, order and theorem statement in [Statement](src/EBO/Statement.lagda.md). The first command checks the main proof, including the finite-tree isomorphism. The second checks the barrier theorem independently.
 
 - [Agda](https://github.com/agda/agda/releases/tag/v2.8.0.2) 2.8.0.2
 - [Agda standard library](https://github.com/agda/agda-stdlib/releases/tag/v2.4) 2.4
