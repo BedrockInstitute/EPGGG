@@ -60,7 +60,7 @@ floor-component {s} h B x c bB q nj lj = along m x B m p (B p)
   (seed m B (at< m p) (start-at m B p) x (bB p nj lj))
   where
   m = sup∞ s h
-  p = inj₂ c , just q
+  p = viaBranch c (just q)
 
 floor-seed : ∀ m B a β t → Covers a β → Covers a (ψ[ a ] m t B β)
 floor-seed m B a β t cover n l = seed m B a β t (cover n l)

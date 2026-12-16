@@ -162,7 +162,7 @@ push m@(sup s f) (append {t = x} {c} {a = U} {b = V} h w) B P mb a β cov r nr l
   match-at z {i} ni li nx = along m x B m p (B p)
       (push m h B P mb (at< m p) (start-at m B p) (ground mb p) i ni li
         (hit mb p ni li (ψ-left i P U nx)) nx)
-    where p = inj₂ c , just z
+    where p = viaBranch c (just z)
 push m (at-start {p} {g} ni li h) B P mb a β cov r nr lr d n =
   chain-in m B p g a β (S nothing) (push m (h _ (floor-first m B p g (ground mb) ni li))
     B P mb a β cov r nr lr d n)

@@ -5,19 +5,18 @@ module EBO.Tree.Constructors where
 open import EBO.Tree as Core public
   using (ℕ; Ord∞; Ord; Ord⁺; sup⁺; 𝟏; ω; higher∞; zero; _+_; ⟦_⟧; Σω; Ω; Branches; S; S⁺; iterate)
 open import Data.Maybe.Base public using (Maybe; nothing; just)
-open import Data.Product.Base using (proj₂)
+open import Data.Product.Base using (_,_; proj₂)
 open import Data.Container.Core public using (Shape; Position)
-open import Data.Empty using (⊥)
 
 -- Matching a node never needs the proof carried by the family.
 pattern sup s h = Core.sup s h _
 
--- Unbounded trees admit every sequence.
+-- Subscripts admit any family, for both countable and higher limits.
 sup∞ : ∀ s → (⟦ s ⟧ → Ord∞) → Ord∞
 sup∞ s h = Core.sup s h (vacant s h)
   where
-  vacant : ∀ s (h : ⟦ s ⟧ → Ord∞) c d →
-    proj₂ (proj₂ (Core.Arity s) (Core.domains∞ s)) (λ _ _ _ → ⊥) c d → h c Core.↝ h d
+  vacant : ∀ s (h : ⟦ s ⟧ → Ord∞) → let _ , _ , R = proj₂ (Core.Arity s) (Core.domains∞ s) in
+           ∀ c d → R c d → h c Core.↝ h d
   vacant = λ { 𝟏 h c d () ; ω h c d () ; (higher∞ k) h c d () }
 
 _+[_]_ : Ord∞ → (i : Ord∞) → Ord i → Ord∞

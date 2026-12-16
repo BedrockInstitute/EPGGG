@@ -1,16 +1,24 @@
-# 生成知乎发布包
+# Build the Zhihu publishing kit
 
-编辑 [EBO 原稿](../pub/EBO/ebo-zhihu.md) 和 [SVG 图源](../pub/EBO/图源/)。在仓库根目录运行
+Edit the [EBO article](../pub/EBO/ebo-zhihu.md) and its [SVG figures](../pub/EBO/图源/). Run the commands below from the repository root, where `tools/` and `pub/` are located.
+
+## Generate the complete kit
+
+Install Python 3, Pandoc and PyMuPDF, then run
 
 ```sh
 python3 tools/zhihuify.py pub/EBO/ebo-zhihu.md
 ```
 
-完整打包需要 Python 3、Pandoc 和 PyMuPDF。脚本用 Pandoc 生成 MathML 离线预览，将原稿中相对路径为 `图源/*.svg` 的插图渲染为三倍分辨率的 PNG，并调整导入稿中的图片路径。
+The script converts the headings and math delimiters for Zhihu, renders SVG figures referenced as `图源/*.svg` to PNG at three times their original dimensions, and uses Pandoc to generate an offline MathML preview.
 
-输出位于原稿旁的 `知乎发布包/` 和 `知乎发布包.zip`，均由 Git 忽略。每次运行会覆盖同名产物。打开 `图文预览.html` 检查排版，按 `发布说明.txt` 导入 `导入知乎.md`。
+The script writes `知乎发布包/` and `知乎发布包.zip` next to the article in `pub/EBO/`. Git ignores both outputs. Each run overwrites generated files with the same names.
 
-只需转换标题层级和公式格式时，指定输出文件即可。此模式仅依赖 Python 标准库，保留图片路径。
+Open `图文预览.html` in a browser that supports MathML to check the layout. Follow `发布说明.txt` to import `导入知乎.md` into Zhihu.
+
+## Convert Markdown only
+
+Pass an output filename to convert headings and math delimiters while keeping the original image paths. This mode requires only the Python standard library.
 
 ```sh
 python3 tools/zhihuify.py pub/EBO/ebo-zhihu.md pub/EBO/知乎发布包/仅文本.md

@@ -9,18 +9,18 @@ open import Data.Product.Base using (_,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 lifted-Ω : ℕ → Ord Λ
-lifted-Ω n = just (nothing +↑[ n ] Ω (tower n))
+lifted-Ω n = just (_+↑[_]_ {Λ} nothing n (Ω (tower n)))
 
 collapse-prefix : ℕ → Ord⁺ zero
-collapse-prefix n = collapseAt zero nothing Λ (partialSum lifted-Ω n) (Ω zero , Ω-initial Λ)
+collapse-prefix n = collapseAt zero nothing Λ (partialSum {Λ} lifted-Ω n) (Ω zero , Ω-initial Λ)
 
-root : ψ₀ Λ ≡ just (Σω collapse-prefix)
+root : ψ₀ Λ ≡ just (Σω {zero} collapse-prefix)
 root = refl
 
 b[_] : ℕ → Ord zero
-b[ n ] = partialSum (λ k → just (collapse-prefix k)) n
+b[ n ] = partialSum {zero} (λ k → just (collapse-prefix k)) n
 
-first-branch : b[ nothing ] ≡ just (Σω λ _ → Ω zero)
+first-branch : b[ nothing ] ≡ just (Σω {zero} λ _ → Ω zero)
 first-branch = refl
 
 first-step : ∀ n → FGH (ψ₀ Λ) n ≡ FGH b[ n ] n

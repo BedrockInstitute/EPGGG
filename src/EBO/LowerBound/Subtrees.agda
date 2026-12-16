@@ -1,10 +1,10 @@
-{-# OPTIONS --safe --without-K #-}
+{-# OPTIONS --safe --without-K --lossy-unification #-}
 -- Closing the immediate subtree steps under composition gives the weakening
 -- relation used by the lower bound. Every admitted step is a weakening step.
 module EBO.LowerBound.Subtrees where
 
 open import EBO.Tree.Constructors
-open import EBO.Tree using (_↝_; higher; lifted; +-mono; zero↝; ↝sequence; zeroBranch↝; lift-step; ↝-trans)
+open import EBO.Tree using (_↝_; higher; lifted; +-mono; zero↝; ↝limit; lift-step; ↝-trans)
 open import Data.Unit.Base using (tt)
 open import Relation.Binary.PropositionalEquality.Core using (_≡_)
 
@@ -42,7 +42,7 @@ module Admission where
   admit : ∀ {m} {x y : Ord m} → x ↝ y → x ⋖ y
   admit (zero↝ y) = origin y
   admit (+-mono x d) = shift x (admit d)
-  admit (↝sequence n) = nth n
-  admit zeroBranch↝ = root
+  admit (↝limit {i = nothing} n _) = nth n
+  admit (↝limit {i = just p} n a) rewrite a p = root
   admit {m = sup s h} (lift-step d) = lift (admit d)
   admit (↝-trans p q) = join (admit p) (admit q)

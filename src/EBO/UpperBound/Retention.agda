@@ -56,25 +56,25 @@ module Traverse (L : Ord∞) (p : Occurrence< L) (J : Ord∞) (G : Fibre< L p �
     bot , ⊑-≺ (bot-le C) (≺-trans (ck l) q) , zero-rank J (seeA (proj₁ g))
   advance j ih {I = sup 𝟏 h} g l b ι u d q =
     let k , k< , y = inspect g l b in
-    lower q (extend ih g l k< y (ι ∘ ι-component tt) (λ z → u (inj₂ tt , z)))
+    lower q (extend ih g l k< y (ι ∘ ι-component tt) (λ z → u (viaBranch tt z)))
   advance j ih {I = sup ω h} g l b ι u d q =
     K j , q , fix {x = overStrictExtensions L J request (sup∞ ω h) ι} g l b
       (≺-trans (ky l) small) (seeK (proj₁ g) l (level-visible b)) λ g′ b′ →
       limit-node (partial (pk l) (λ n → just (overExtensions L J request (h n) (ι ∘ ι-component n))) λ n →
         let _ , lt′ , y = inspect g′ l b′ n in
-        extend ih g′ l lt′ y (ι ∘ ι-component n) (λ z → u (inj₂ n , z)))
+        extend ih g′ l lt′ y (ι ∘ ι-component n) (λ z → u (viaBranch n z)))
   advance j ih {I = sup (higher∞ k) h} g l b ι u d q =
     let _ , lk , y , _ = inspect g l b
     in sum d
       (K j , q , fix g l b (≺-trans (ky l) small) (seeK (proj₁ g) l (level-visible b)) λ g′ b′ →
         let _ , lk′ , y′ , ranks = inspect g′ l b′
             dk = ≺-⊑ lk′ l
-            slot = u (inj₁ tt , nothing)
+            slot = u (viaDomain nothing)
         in indexed-node dk (⊑-trans (U-W dk) (⊑-trans floor (weak (ck l)))) (sendL slot y′) λ z tz →
-          let c = M.map (position ι {inj₁ tt , nothing}) z
+          let c = M.map (position ι {viaDomain nothing}) z
               _ , e′ , v = ranks c (pull slot tz)
-          in extend ih g′ l e′ v (ι ∘ ι-component c) (λ i → u (inj₂ c , i)))
-      (lower q (extend ih g l lk y (ι ∘ ι-domain) (λ z → u (inj₁ tt , z))))
+          in extend ih g′ l e′ v (ι ∘ ι-component c) (λ i → u (viaBranch c i)))
+      (lower q (extend ih g l lk y (ι ∘ ι-domain) (λ z → u (viaDomain z))))
 
   finish : ∀ {v} → Holds v a condition → Ready v a → Level J v a →
            Bounded J v a Y (overStrictExtensions L J request J (id⇒ _))

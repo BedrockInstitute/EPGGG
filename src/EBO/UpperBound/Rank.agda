@@ -62,8 +62,8 @@ mutual
   componentRank (sup r h) i = HasRank (h i)
 
   port< : ∀ L p → Site (Fibre< L p)
-  port< (sup r h) (inj₂ i , p) = port≤ (h i) p
-  port< (sup (higher∞ k) h) (inj₁ _ , p) = port≤ k p
+  port< (sup r h) (viaBranch i p) = port≤ (h i) p
+  port< (sup (higher∞ k) h) (viaDomain p) = port≤ k p
 
   port≤ : ∀ L p → Site (Fibre≤ L p)
   port≤ L nothing = site (Level L) (HasRank L)
@@ -90,8 +90,8 @@ open Pass public
 
 locate : ∀ L p → Pass (port≤ L p) (site (Level (at≤ L p)) (HasRank (at≤ L p))) (coe≤ L {p})
 locate L nothing = pass id λ {w b X} → coe≤-root L (HasRank L w b X)
-locate (sup r h) (just (inj₂ i , p)) = locate (h i) p
-locate (sup (higher∞ k) h) (just (inj₁ _ , p)) = locate k p
+locate (sup r h) (just (viaBranch i p)) = locate (h i) p
+locate (sup (higher∞ k) h) (just (viaDomain p)) = locate k p
 
 level-visible : ∀ {L w b} → Level L w b → See w b
 level-visible (seal p) = proj₁ (here p)

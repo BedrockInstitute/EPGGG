@@ -62,8 +62,8 @@ mutual
   ComponentSupport (sup s h) c u w = Supports (h c) u (just w)
 
   slot : ∀ m (p : Occurrence< m) → At (Fibre< m p)
-  slot (sup s h) (inj₂ c , p) = info (h c) p
-  slot (sup (higher∞ j) h) (inj₁ _ , p) = info j p
+  slot (sup s h) (viaBranch c p) = info (h c) p
+  slot (sup (higher∞ j) h) (viaDomain p) = info j p
   info : ∀ m (p : Occurrence≤ m) → At (Fibre≤ m p)
   info m nothing = Level m , Supports m
   info m (just p) = slot m p
@@ -76,8 +76,8 @@ SupportsAt m p = proj₂ (slot m p)
 open-slot : ∀ m p → (∀ {i} → proj₁ (info m p) i → Level (at≤ m p) i)
                   × (∀ {i z} → Supports (at≤ m p) i z → proj₂ (info m p) i (coe≤ m {p} z))
 open-slot m nothing = (λ x → x) , (λ {i} → coe≤-root m (Supports m i))
-open-slot (sup s h) (just (inj₂ c , p)) = open-slot (h c) p
-open-slot (sup (higher∞ j) h) (just (inj₁ _ , p)) = open-slot j p
+open-slot (sup s h) (just (viaBranch c p)) = open-slot (h c) p
+open-slot (sup (higher∞ j) h) (just (viaDomain p)) = open-slot j p
 
 level-at : ∀ m p {i} → LevelAt m p i → Level (at< m p) i
 level-at m p = proj₁ (open-slot m (just p))

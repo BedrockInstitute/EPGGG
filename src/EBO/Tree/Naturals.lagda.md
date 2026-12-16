@@ -16,7 +16,7 @@ module EBO.Tree.Naturals where
 open import EBO.Tree
 open BigNumber using (fromStandard; numeral; Number; tt)
 import Data.Nat.Literals as Lit
-open import Data.Maybe.Base using (nothing; just)
+open import Data.Maybe.Base using (nothing)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Function.Bundles using (_↔_; mk↔ₛ′)
 import Data.Nat.Properties as NatProps
@@ -59,7 +59,7 @@ step→< (+-mono x {y} {z} a) rewrite toStandard-+ x y | toStandard-+ x z =
   NatProps.+-monoʳ-< (toStandard x) (step→< a)
 step→< (↝-trans a b) = NatProps.<-trans (step→< a) (step→< b)
 
-step-S : ∀ {I F E P D L} (x : Tree {I} {F} {E} {P} {D} {L}) → x ↝ S x
+step-S : ∀ {I E domains liftSteps} (x : Tree {I} {E} {domains} {liftSteps}) → x ↝ S x
 step-S x = +-mono x (zero↝ (S⁺ nothing))
 
 toStandard-injective : ∀ {x y} → toStandard x ≡ toStandard y → x ≡ y

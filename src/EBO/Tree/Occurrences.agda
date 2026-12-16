@@ -3,13 +3,11 @@
 module EBO.Tree.Occurrences where
 
 open import EBO.Tree.Constructors public
-open import EBO.Tree as Core public using (Paths; NonemptyPaths)
-open import Data.Unit.Base using (tt)
+open import EBO.Tree as Core public using (Paths; NonemptyPaths; viaDomain; viaBranch)
 import Data.Maybe.Base as M
 open import Data.Container.Core public using (shape; position)
 open import Data.Container.Core using (_⇒_; _▷_)
 open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
-open import Data.Sum.Base using (inj₁; inj₂)
 open import Function.Base using (id)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
@@ -32,10 +30,10 @@ limᵢ : ∀ {i} → (Σ (Occurrence< i) λ p → Fibre< i p → Ord i) → Ord�
 limᵢ (p , g) = sup⁺ (Core.higher p) g λ _ _ ()
 
 ι-component : ∀ {s h} c → Paths (h c) ⇒ NonemptyPaths (sup∞ s h)
-ι-component c = Core.prepend (inj₂ c)
+ι-component c = viaBranch c ▷ id
 
 ι-domain : ∀ {k h} → Paths k ⇒ NonemptyPaths (sup∞ (higher∞ k) h)
-ι-domain = Core.prepend (inj₁ tt)
+ι-domain = viaDomain ▷ id
 
 strict-inclusion : ∀ i → NonemptyPaths i ⇒ Paths i
 strict-inclusion i = just ▷ id
@@ -49,13 +47,13 @@ coe≤-root i = map-id
 
 read≤ : ∀ j p → Positive j p → Ord⁺ (at≤ j p)
 read≤ j nothing = id
-read≤ (sup s h) (just (inj₂ c , p)) = read≤ (h c) p
-read≤ (sup (higher∞ k) h) (just (inj₁ _ , p)) = read≤ k p
+read≤ (sup s h) (just (viaBranch c p)) = read≤ (h c) p
+read≤ (sup (higher∞ k) h) (just (viaDomain p)) = read≤ k p
 
 carry-read : ∀ j p z → carry≤ j p (read≤ j p z) ≡ z
 carry-read j nothing z = refl
-carry-read (sup s h) (just (inj₂ c , p)) z = carry-read (h c) p z
-carry-read (sup (higher∞ k) h) (just (inj₁ _ , p)) z = carry-read k p z
+carry-read (sup s h) (just (viaBranch c p)) z = carry-read (h c) p z
+carry-read (sup (higher∞ k) h) (just (viaDomain p)) z = carry-read k p z
 
 -- Transfer any predicate on positions across a positive endpoint calculation.
 at-position : ∀ j p {z β} → z ≡ carry≤ j p β → (P : Fibre≤ j p → Set) →
@@ -64,5 +62,5 @@ at-position j p refl P d = d
 
 read-carry : ∀ j p z → read≤ j p (carry≤ j p z) ≡ z
 read-carry j nothing z = refl
-read-carry (sup s h) (just (inj₂ c , p)) z = read-carry (h c) p z
-read-carry (sup (higher∞ k) h) (just (inj₁ _ , p)) z = read-carry k p z
+read-carry (sup s h) (just (viaBranch c p)) z = read-carry (h c) p z
+read-carry (sup (higher∞ k) h) (just (viaDomain p)) z = read-carry k p z

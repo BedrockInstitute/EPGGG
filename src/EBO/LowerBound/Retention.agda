@@ -76,14 +76,14 @@ module Request (b : Ord∞) (p : Occurrence< b) (a : Ord∞) (G : Fibre< b p →
            (ri : Weak j) (rc : ∀ c → Weak (h c))
            (ι : NonemptyPaths (sup∞ (higher∞ j) h) ⇒ NonemptyPaths a) (law : Along< a (sup∞ (higher∞ j) h) ι) where
       u = ι ∘ ι-domain {j} {h}
-      mark = law (inj₁ tt , nothing)
+      mark = law (viaDomain nothing)
       ys = λ c → All (h c) (ι ∘ ι-component {higher∞ j} {h} c)
       Y = λ c → just (ys c)
       tail = just (All j u)
       output = Supports a A (Only (sup∞ (higher∞ j) h) ι)
 
       via : ∀ c {d} → NF d → i ≤ᵀ d → Level (h c) d → Supports a A (Y c)
-      via c n l = rc c (ι ∘ ι-component {higher∞ j} {h} c) (λ q → law (inj₂ c , q)) n l
+      via c n l = rc c (ι ∘ ι-component {higher∞ j} {h} c) (λ q → law (viaBranch c q)) n l
 
       intro0 : Supports a A (Y nothing) → output
       intro0 z = left-support a tail (weaken z root)
@@ -92,7 +92,7 @@ module Request (b : Ord∞) (p : Occurrence< b) (a : Ord∞) (G : Fibre< b p →
       introW nd ld t = left-support a tail (at-start nd (enter mark ld) (λ z s → t _ (back mark s)))
 
       by-index : ∀ {d} → NF d → Level j d → i ≤ᵀ d → output
-      by-index nd ld l = right-support a (just (limAlong u ys)) (ri u (λ q → law (inj₁ tt , q)) nd l ld)
+      by-index nd ld l = right-support a (just (limAlong u ys)) (ri u (λ q → law (viaDomain q)) nd l ld)
 
       introK : ∀ {d} → Gap d X A → NF d → Level j d →
                (∀ θ → [] <ᵀ θ → NF (C d θ) → GB d X θ → ∀ c → Supports j (C d θ) c → Supports a A (Y c)) →
@@ -128,11 +128,11 @@ module Request (b : Ord∞) (p : Occurrence< b) (a : Ord∞) (G : Fibre< b p →
     solve zero ι law = select ni (λ _ _ ()) (λ _ _ ())
     solve (sup 𝟏 h) ι law = select ni (λ n l → go n (inj₁ l)) go
       where
-      go = include-root (h tt) (solve (h tt)) (ι ∘ ι-component {𝟏} {h} tt) (λ q → law (inj₂ tt , q))
+      go = include-root (h tt) (solve (h tt)) (ι ∘ ι-component {𝟏} {h} tt) (λ q → law (viaBranch tt q))
     solve (sup ω h) ι law = select ni
       (λ n l → λ { (m , v) → series a (λ w → All (h w) (ι ∘ ι-component {ω} {h} w)) m
          (include-root (h m) (solve (h m)) (ι ∘ ι-component {ω} {h} m)
-           (λ q → law (inj₂ m , q)) n (inj₁ l) v) }) (λ _ _ ())
+           (λ q → law (viaBranch m q)) n (inj₁ l) v) }) (λ _ _ ())
     solve (sup (higher∞ j) h) ι law = select ni
       (Indexed.lowerRow j h (include-root j (solve j)) (λ c → include-root (h c) (solve (h c))) ι law)
       (λ _ _ ())
