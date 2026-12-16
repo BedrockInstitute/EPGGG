@@ -14,17 +14,22 @@ Predicativity requires building objects from below, without appealing to a total
 
 ## Programme
 
-1. In extended predicative type theory, explicitly construct a Brouwer tree representing a large ordinal using the tree constructors, recursion and folds. Its definition must be a closed term. Compute a large number using the fast-growing hierarchy on the resulting tree. The construction must use no additional axioms and must itself guarantee termination.
-2. In the same framework, establish the exact ordinal value of the tree by comparison with a specified benchmark. The proof must likewise use no additional axioms. Choose **one** of the following two benchmarks, then prove both a lower and an upper bound on the ordinal of the tree.
-   - **An ordinal notation.** Lower bound: the value of the notation is at most the ordinal of the tree. Upper bound: the ordinal of the tree is at most the value of the notation.
-   - **The proof-theoretic ordinal of a theory $`T`$.** Treat formal proofs in $`T`$ as finite objects. Lower bound: every primitive recursive linear order that $`T`$ proves well-founded is indeed well-founded, with order type at most the ordinal of the tree. Upper bound: exhibit a family of primitive recursive linear orders, each proved well-founded by $`T`$, such that the ordinal of the tree is at most the supremum of their order types.
-3. Repeat for stronger theories, ultimately giving extended predicative reductions for theories for which none are known. At that point the second step must use the theory as its benchmark.
+Let $`A`$ be the tree constructed, $`T`$ the target theory, and $`S`$ the fragment of type theory actually used in the construction and proofs. Lower and upper bounds always refer to the ordinal of $`A`$.
+
+| Step | What is done | What it guarantees |
+|---|---|---|
+| **1. Construction** | Using the Brouwer tree constructors, recursion and folds, explicitly write a closed term $`A`$ representing a large ordinal, then compute a large number using the fast-growing hierarchy on trees | The large number exists and its computation terminates |
+| **2. Correspondence** | **Choose either 2a or 2b** and prove both bounds | The size of $`A`$ is determined exactly |
+| **2a. With an ordinal notation** | **Lower bound**: the value of the notation is at most $`A`$<br>**Upper bound**: $`A`$ is at most the value of the notation | $`A`$ and the notation have the same ordinal value |
+| **2b. With a theory** | **Lower bound**: every primitive recursive linear order that $`T`$ proves well-founded is indeed well-founded, with order type at most $`A`$<br>**Upper bound**: exhibit a family of primitive recursive linear orders, each proved well-founded by $`T`$, such that $`A`$ is at most the supremum of their order types | $`A`$ equals the proof-theoretic ordinal of $`T`$, and the lower bound yields an extended predicative reduction of $`T`$ to $`S`$ |
+| **3. Advance** | Repeat the first two steps for stronger theories, up to those with no known extended predicative reduction, where 2b is required | An extended predicative reduction for such a theory |
+| **External check** (optional) | In a stronger metatheory, use classical reasoning to prove that the proof-theoretic ordinal of $`T`$ in the usual sense equals $`A`$ | An independent check of the size of $`A`$, which cannot replace the steps above |
+
+The three numbered steps are carried out within extended predicative type theory, without additional axioms.
 
 The first step concerns how the tree is constructed. An intermediate representation may carry extra information if, within type theory, it admits a decomposition into Brouwer tree constructors that preserves ordinal value and supports recursion on the branches. Theories and ordinal notations can inspire the construction and serve as benchmarks for its strength. If we obtain a relation by enumerating proofs or reading ordinal notations, simply unfolding that relation into a tree does not meet this requirement. Agda checks types and termination. Assessing the method also requires examining the definition itself.
 
-Let $`S`$ be an explicitly specified fragment of type theory whose rules all have an extended predicative justification. An extended predicative reduction of $`T`$ to $`S`$ requires $`S`$ to prove the consistency of $`T`$ and every $`\Pi^0_2`$ theorem of $`T`$. When $`T`$ contains elementary arithmetic and proves that finite linear orders are well-founded, proving the lower bound for the theory within $`S`$ yields such a reduction. We may determine $`S`$ from the rules actually used once the proof is complete, but those rules must be listed and the construction and proofs checked to lie within them. The principles of $`T`$ may themselves be impredicative. Comparison with an ordinal notation alone does not give a reduction.
-
-Outside the type theory, one can also formalise $`T`$ in a stronger metatheory, allow classical reasoning, and prove that the proof-theoretic ordinal of $`T`$ in the usual sense equals the ordinal of the tree. This checks the size of the tree independently. It is not required to complete the three steps and cannot replace the internal proofs. The existence of the large number rests on the first step, and the reduction on the proof within type theory in the second.
+An **extended predicative reduction** requires $`S`$ to prove the consistency of $`T`$ and every $`\Pi^0_2`$ theorem of $`T`$. When $`T`$ contains elementary arithmetic and proves that finite linear orders are well-founded, the lower bound in 2b yields such a reduction. The rules of $`S`$ must be listed, each with an extended predicative justification, and the construction and proofs checked to lie within them. The principles of $`T`$ may themselves be impredicative.
 
 ## The underlying question
 
